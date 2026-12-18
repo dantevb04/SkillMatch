@@ -1,0 +1,280 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import "../styles/global.css";
+import "../styles/home.css";
+import "../styles/onboarding.css";
+import "../styles/orientation.css";
+---
+
+<Layout title="Orientación profesional con IA | SkillMatch">
+  <Header />
+
+  <main class="orientation-page">
+    <div class="container orientation-container">
+      <section class="orientation-hero">
+        <div class="orientation-hero-copy">
+          <span class="orientation-eyebrow"><span aria-hidden="true">✦</span> SKILLMATCH ORIENTA</span>
+          <h1>Tu próximo paso profesional, con más claridad.</h1>
+          <p>Conversa sobre vacantes, habilidades, currículum y entrevistas con una IA que toma en cuenta tu perfil de SkillMatch.</p>
+        </div>
+        <div class="orientation-hero-orbit" aria-hidden="true">
+          <span class="orbit orbit-one"></span>
+          <span class="orbit orbit-two"></span>
+          <span class="orbit-center">✦</span>
+          <span class="orbit-spark orbit-spark-one">✧</span>
+          <span class="orbit-spark orbit-spark-two">✦</span>
+        </div>
+      </section>
+
+      <section class="orientation-auth-card" id="ai-auth-required" hidden>
+        <div class="orientation-auth-icon" aria-hidden="true">✦</div>
+        <h2>Inicia sesión para recibir orientación personalizada</h2>
+        <p>La IA analiza solo la información de tu propio perfil y las ofertas activas de SkillMatch.</p>
+        <div class="orientation-auth-actions">
+          <a href="/login" class="btn btn-primary">Iniciar sesión</a>
+          <a href="/registro" class="btn btn-secondary">Crear perfil</a>
+        </div>
+      </section>
+
+      <section class="orientation-auth-card" id="ai-recruiter-view" hidden>
+        <div class="orientation-auth-icon" aria-hidden="true">🏢</div>
+        <h2>Esta orientación es para candidatos</h2>
+        <p>Explora vacantes o administra tus ofertas desde el panel de empresas.</p>
+        <a href="/empresas" class="btn btn-primary">Ir al panel de empresas</a>
+      </section>
+
+      <div class="orientation-workspace" id="ai-workspace" hidden>
+        <aside class="orientation-guide" aria-label="Herramientas de orientación">
+          <div class="guide-heading">
+            <span class="guide-icon" aria-hidden="true">✦</span>
+            <div>
+              <span class="eyebrow">TU GUÍA LABORAL</span>
+              <h2>¿Qué quieres trabajar?</h2>
+            </div>
+          </div>
+          <p class="guide-intro">Elige un tema para empezar. Puedes cambiar de dirección en cualquier momento.</p>
+
+          <div class="orientation-prompts" aria-label="Consultas sugeridas">
+            <button type="button" class="orientation-prompt" data-action="recommendations" data-prompt="Analiza mi perfil y recomiéndame las ofertas activas de SkillMatch que mejor encajen conmigo. Explica también qué habilidades debería reforzar.">
+              <span class="prompt-icon prompt-jobs" aria-hidden="true">↗</span>
+              <span><strong>Encontrar oportunidades</strong><small>Vacantes y compatibilidad</small></span>
+              <span class="prompt-arrow" aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="orientation-prompt" data-action="skills" data-prompt="¿Qué habilidades debería aprender o mejorar para acercarme a mis objetivos profesionales? Sugiere un plan de aprendizaje realista.">
+              <span class="prompt-icon prompt-skills" aria-hidden="true">⌁</span>
+              <span><strong>Mejorar mis habilidades</strong><small>Brechas y ruta de aprendizaje</small></span>
+              <span class="prompt-arrow" aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="orientation-prompt" data-action="resume" data-prompt="Ayúdame a mejorar mi currículum con la información de mi perfil. No inventes experiencia ni logros; dime qué datos debería completar.">
+              <span class="prompt-icon prompt-resume" aria-hidden="true">▤</span>
+              <span><strong>Preparar mi currículum</strong><small>Redacción fiel a tu experiencia</small></span>
+              <span class="prompt-arrow" aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="orientation-prompt" data-action="interview" data-prompt="Ayúdame a prepararme para una entrevista para un puesto que encaje con mi perfil. Hazme preguntas de práctica y dame comentarios útiles.">
+              <span class="prompt-icon prompt-interview" aria-hidden="true">◌</span>
+              <span><strong>Practicar entrevistas</strong><small>Preguntas y preparación</small></span>
+              <span class="prompt-arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+
+          <div class="guide-note">
+            <span aria-hidden="true">◎</span>
+            <p><strong>Basada en SkillMatch</strong><br />Las ofertas y afinidades se consultan desde los datos reales de la plataforma.</p>
+          </div>
+        </aside>
+
+        <section class="orientation-chat" aria-label="Conversación con SkillMatch Orienta">
+          <header class="chat-header">
+            <div class="chat-assistant-avatar" aria-hidden="true"><span>✦</span></div>
+            <div class="chat-header-copy">
+              <h2>SkillMatch Orienta <span class="gemini-tag">GEMINI</span></h2>
+              <p>Asistente de orientación profesional</p>
+            </div>
+            <button type="button" id="ai-clear-chat" class="chat-clear-button" aria-label="Limpiar conversación" title="Nueva conversación">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 11v5m4-5v5" /></svg>
+              <span>Nueva</span>
+            </button>
+          </header>
+
+          <div class="chat-messages" id="ai-messages" role="log" aria-live="polite" aria-relevant="additions text">
+            <article class="chat-message assistant-message">
+              <span class="message-avatar" aria-hidden="true">✦</span>
+              <div class="message-body">
+                <span class="message-author">SkillMatch Orienta <span>· bienvenida</span></span>
+                <p>Hola. Puedo ayudarte a entender tu afinidad con las vacantes, elegir habilidades para fortalecer, mejorar tu currículum y practicar entrevistas. ¿Qué te gustaría explorar primero?</p>
+              </div>
+            </article>
+          </div>
+
+          <div class="chat-loading" id="ai-loading" hidden>
+            <span class="message-avatar" aria-hidden="true">✦</span>
+            <div class="loading-bubble"><span></span><span></span><span></span><small>Gemini está preparando tu orientación…</small></div>
+          </div>
+          <div class="chat-error" id="ai-error" role="alert" hidden></div>
+
+          <form class="chat-composer" id="ai-chat-form">
+            <label class="sr-only" for="ai-message-input">Escribe tu consulta profesional</label>
+            <textarea id="ai-message-input" name="message" maxlength="2000" rows="2" placeholder="Cuéntame qué oportunidad estás buscando…" required></textarea>
+            <div class="composer-footer">
+              <span id="ai-char-count">0 / 2000</span>
+              <span class="composer-hint">Enter para enviar · Shift + Enter para saltar de línea</span>
+              <button type="submit" class="chat-send-button" id="ai-send-button">
+                <span>Enviar</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 3-7.2 18-3.8-7-7-3.8L21 3Zm0 0L10 14" /></svg>
+              </button>
+            </div>
+          </form>
+          <p class="ai-privacy-note"><span aria-hidden="true">◈</span> Al enviar, compartimos con Google Gemini tu perfil profesional y una selección de ofertas activas para preparar la respuesta. No incluimos tu correo ni guardamos esta conversación en SkillMatch.</p>
+        </section>
+      </div>
+
+      <p class="orientation-footer-note">Las respuestas generadas por IA son recomendaciones de apoyo. Verifica los datos de cada oferta directamente en SkillMatch.</p>
+    </div>
+  </main>
+
+  <Footer />
+</Layout>
+
+<script>
+  import { chatWithSkillMatchAIAPI, getAccessToken, getUserSession, type AIChatMessage } from "../services/api";
+
+  type OrientationAction = "chat" | "recommendations" | "skills" | "resume" | "interview";
+
+  const MAX_LOCAL_HISTORY = 12;
+  let history: AIChatMessage[] = [];
+  let sending = false;
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const authView = document.querySelector<HTMLElement>("#ai-auth-required");
+    const recruiterView = document.querySelector<HTMLElement>("#ai-recruiter-view");
+    const workspace = document.querySelector<HTMLElement>("#ai-workspace");
+    const form = document.querySelector<HTMLFormElement>("#ai-chat-form");
+    const input = document.querySelector<HTMLTextAreaElement>("#ai-message-input");
+    const sendButton = document.querySelector<HTMLButtonElement>("#ai-send-button");
+    const clearButton = document.querySelector<HTMLButtonElement>("#ai-clear-chat");
+    const messages = document.querySelector<HTMLElement>("#ai-messages");
+    const loading = document.querySelector<HTMLElement>("#ai-loading");
+    const errorBox = document.querySelector<HTMLElement>("#ai-error");
+    const characterCount = document.querySelector<HTMLElement>("#ai-char-count");
+
+    const token = getAccessToken();
+    const user = getUserSession();
+    if (!token || !user) {
+      if (authView) authView.hidden = false;
+      return;
+    }
+    if (user.role !== "candidate") {
+      if (recruiterView) recruiterView.hidden = false;
+      return;
+    }
+    if (workspace) workspace.hidden = false;
+    if (!form || !input || !messages || !sendButton) return;
+
+    const updateCharacterCount = () => {
+      if (characterCount) characterCount.textContent = `${input.value.length} / 2000`;
+    };
+
+    const appendMessage = (role: "assistant" | "user", content: string) => {
+      const article = document.createElement("article");
+      article.className = `chat-message ${role === "user" ? "user-message" : "assistant-message"}`;
+      const avatar = document.createElement("span");
+      avatar.className = "message-avatar";
+      avatar.setAttribute("aria-hidden", "true");
+      avatar.textContent = role === "assistant" ? "✦" : "Tú";
+      const body = document.createElement("div");
+      body.className = "message-body";
+      const author = document.createElement("span");
+      author.className = "message-author";
+      author.textContent = role === "assistant" ? "SkillMatch Orienta · Gemini" : "Tú";
+      const paragraph = document.createElement("p");
+      paragraph.textContent = content;
+      body.append(author, paragraph);
+      article.append(avatar, body);
+      messages.appendChild(article);
+      messages.scrollTop = messages.scrollHeight;
+    };
+
+    const setSending = (value: boolean) => {
+      sending = value;
+      input.disabled = value;
+      sendButton.disabled = value;
+      if (clearButton) clearButton.disabled = value;
+      if (loading) loading.hidden = !value;
+      if (value) messages.scrollTop = messages.scrollHeight;
+    };
+
+    async function submitPrompt(message: string, action: OrientationAction) {
+      const trimmedMessage = message.trim();
+      if (!trimmedMessage || sending) return;
+      if (errorBox) errorBox.hidden = true;
+      appendMessage("user", trimmedMessage);
+      setSending(true);
+      try {
+        const response = await chatWithSkillMatchAIAPI({
+          message: trimmedMessage,
+          action,
+          history: history.slice(-MAX_LOCAL_HISTORY),
+        });
+        history = [
+          ...history,
+          { role: "user", content: trimmedMessage },
+          { role: "assistant", content: response.answer },
+        ].slice(-MAX_LOCAL_HISTORY);
+        appendMessage("assistant", response.answer);
+        input.value = "";
+        updateCharacterCount();
+      } catch (error: any) {
+        if (errorBox) {
+          errorBox.textContent = error?.message || "No se pudo conectar con Gemini. Inténtalo de nuevo.";
+          errorBox.hidden = false;
+        }
+      } finally {
+        setSending(false);
+        input.focus();
+      }
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      void submitPrompt(input.value, "chat");
+    });
+
+    input.addEventListener("input", updateCharacterCount);
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        form.requestSubmit();
+      }
+    });
+
+    document.querySelectorAll<HTMLButtonElement>(".orientation-prompt").forEach((button) => {
+      button.addEventListener("click", () => {
+        const action = button.dataset.action;
+        const prompt = button.dataset.prompt;
+        if (
+          prompt &&
+          (action === "recommendations" || action === "skills" || action === "resume" || action === "interview")
+        ) {
+          void submitPrompt(prompt, action);
+        }
+      });
+    });
+
+    clearButton?.addEventListener("click", () => {
+      history = [];
+      messages.replaceChildren();
+      appendMessage(
+        "assistant",
+        "Empecemos de nuevo. Puedo revisar oportunidades activas, conversar sobre tus habilidades, mejorar tu currículum o ayudarte a practicar una entrevista.",
+      );
+      if (errorBox) errorBox.hidden = true;
+      input.value = "";
+      updateCharacterCount();
+      input.focus();
+    });
+
+    updateCharacterCount();
+  });
+</script>

@@ -1,0 +1,316 @@
+---
+import Layout from "../layouts/Layout.astro";
+import "../styles/global.css";
+import "../styles/onboarding.css";
+---
+
+<Layout title="Completa tu perfil | SkillMatch">
+  <main class="onboarding">
+    <header class="onboarding-header">
+      <a href="/" class="brand">
+        <span class="brand-mark">S</span>
+        <span>Skill<span class="brand-accent">Match</span></span>
+      </a>
+      <span class="header-label">Configuración inicial</span>
+    </header>
+
+    <section class="onboarding-container">
+      <div class="progress-wrapper">
+        <div class="progress-info">
+          <span id="step-label">Paso 1 de 5</span>
+          <span id="progress-percent">20%</span>
+        </div>
+
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-bar"></div>
+        </div>
+      </div>
+
+      <form id="onboarding-form" novalidate>
+        <!-- PASO 1 -->
+        <div class="step active" data-step="1">
+          <div class="step-icon">👋</div>
+          <h1>Crea tu cuenta y perfil profesional</h1>
+          <p class="step-description">
+            Esta información permitirá mostrarte oportunidades acordes a tu ubicación y crear tus credenciales de acceso.
+          </p>
+
+          <div class="field-group">
+            <label for="first-name">Nombre y apellido <span>*</span></label>
+            <input
+              id="first-name"
+              type="text"
+              placeholder="Ejemplo: Juan Pérez"
+              autocomplete="name"
+              required
+            />
+          </div>
+
+          <div class="field-group">
+            <label for="register-email">Correo electrónico <span>*</span></label>
+            <input
+              id="register-email"
+              type="email"
+              placeholder="ejemplo@correo.com"
+              autocomplete="email"
+              required
+            />
+          </div>
+
+          <div class="field-group">
+            <label for="register-password">Contraseña (mínimo 6 caracteres) <span>*</span></label>
+            <input
+              id="register-password"
+              type="password"
+              placeholder="••••••••"
+              autocomplete="new-password"
+              required
+            />
+          </div>
+
+          <div class="field-group">
+            <label for="location">Ubicación <span>*</span></label>
+            <input
+              id="location"
+              type="text"
+              placeholder="Busca y selecciona ciudad, provincia o remoto..."
+              autocomplete="off"
+              required
+            />
+            <small>Solo se aceptan ubicaciones válidas seleccionadas de la lista desplegable.</small>
+          </div>
+        </div>
+
+        <!-- PASO 2 -->
+        <div class="step" data-step="2">
+          <div class="step-icon">💼</div>
+          <h1>Tu experiencia y formación</h1>
+          <p class="step-description">
+            Indica tu nivel de experiencia, titulación académica y cargo profesional para calcular tu compatibilidad.
+          </p>
+
+          <div class="option-grid">
+            <button
+              type="button"
+              class="experience-option selected"
+              data-experience="student"
+            >
+              <strong>Estudiante</strong>
+              <span>Buscando primeras oportunidades o prácticas.</span>
+            </button>
+
+            <button
+              type="button"
+              class="experience-option"
+              data-experience="worker"
+            >
+              <strong>Trabajador</strong>
+              <span>Con experiencia previa en el área laboral.</span>
+            </button>
+
+            <button
+              type="button"
+              class="experience-option"
+              data-experience="graduate"
+            >
+              <strong>Recién graduado</strong>
+              <span>Preparado para iniciar carrera profesional.</span>
+            </button>
+          </div>
+
+          <div class="field-group">
+            <label for="academic-degree">Titulación académica <span>*</span></label>
+            <select id="academic-degree" required>
+              <option value="" disabled selected>Cargando opciones académicas...</option>
+            </select>
+            <small>Selecciona el nivel o título académico más acorde a tu formación.</small>
+          </div>
+
+          <div class="field-group">
+            <label for="position">Cargo o título profesional <span>*</span></label>
+            <input
+              id="position"
+              type="text"
+              placeholder="Busca y selecciona un cargo válido..."
+              autocomplete="off"
+              required
+            />
+            <small>Elige un cargo existente de la lista desplegable.</small>
+          </div>
+        </div>
+
+        <!-- PASO 3 -->
+        <div class="step" data-step="3">
+          <div class="step-icon">🎯</div>
+          <h1>¿Buscas empleo actualmente?</h1>
+          <p class="step-description">
+            Ajusta tus recomendaciones según tu disponibilidad.
+          </p>
+
+          <div class="radio-list">
+            <label class="radio-option">
+              <input type="radio" name="job-interest" value="active" checked />
+              <span>
+                <strong>Sí, estoy buscando empleo</strong>
+                <small>Quiero recibir ofertas disponibles activamente.</small>
+              </span>
+            </label>
+
+            <label class="radio-option">
+              <input type="radio" name="job-interest" value="maybe" />
+              <span>
+                <strong>Estoy abierto a nuevas oportunidades</strong>
+                <small>Quiero explorar opciones interesantes.</small>
+              </span>
+            </label>
+
+            <label class="radio-option">
+              <input type="radio" name="job-interest" value="no" />
+              <span>
+                <strong>No busco empleo por ahora</strong>
+                <small>Solo deseo configurar mi perfil profesional.</small>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <!-- PASO 4 -->
+        <div class="step" data-step="4">
+          <div class="step-icon">🔍</div>
+          <h1>Preferencias laborales y habilidades</h1>
+          <p class="step-description">
+            Elige opciones predefinidas del sistema. Puedes seleccionar múltiples elementos sin duplicados y quitarlos en cualquier momento.
+          </p>
+
+          <div class="field-group">
+            <label for="job-input">Cargos preferidos (máximo 5)</label>
+            <div class="input-row">
+              <input
+                id="job-input"
+                type="text"
+                placeholder="Busca y selecciona un cargo..."
+                autocomplete="off"
+              />
+              <button type="button" id="add-job" class="add-button">
+                Añadir
+              </button>
+            </div>
+            <div class="tags" id="job-tags"></div>
+          </div>
+
+          <div class="field-group">
+            <label for="place-input">Ubicaciones preferidas (máximo 5)</label>
+            <div class="input-row">
+              <input
+                id="place-input"
+                type="text"
+                placeholder="Busca ciudad, provincia o remoto..."
+                autocomplete="off"
+              />
+              <button type="button" id="add-place" class="add-button">
+                Añadir
+              </button>
+            </div>
+            <div class="tags" id="place-tags"></div>
+          </div>
+
+          <div class="field-group">
+            <label for="skill-input">Habilidades clave (máximo 12)</label>
+            <div class="input-row">
+              <input
+                id="skill-input"
+                type="text"
+                placeholder="Ej. Python, Figma, Excel, SQL..."
+                autocomplete="off"
+              />
+              <button type="button" id="add-skill" class="add-button">
+                Añadir
+              </button>
+            </div>
+            <div class="tags" id="skill-tags"></div>
+          </div>
+
+          <div class="field-group">
+            <label>Preferencias de jornada y modalidad</label>
+            <div class="work-pref-grid" id="work-prefs-grid"></div>
+            <small>Haz clic para activar o desactivar las modalidades y jornadas que prefieres.</small>
+          </div>
+
+          <label class="remote-option">
+            <input type="checkbox" id="remote" />
+            <span>
+              <strong>Me interesa teletrabajar</strong>
+              <small>Considerar oportunidades remotas en los resultados.</small>
+            </span>
+          </label>
+        </div>
+
+        <!-- PASO 5 -->
+        <div class="step" data-step="5">
+          <div class="step-icon">📸</div>
+          <h1>Imagen de perfil</h1>
+          <p class="step-description">
+            Añade una fotografía profesional para mejorar la visibilidad de tu perfil.
+          </p>
+
+          <div class="photo-card">
+            <div class="photo-preview">
+              <img id="photo-image" alt="Vista previa del perfil" hidden />
+              <span id="photo-placeholder">S</span>
+            </div>
+
+            <div class="photo-info">
+              <strong id="preview-name">Tu Nombre</strong>
+              <p id="preview-description">Tu cargo o titulación</p>
+
+              <label class="upload-button" for="photo-input">
+                Seleccionar fotografía
+              </label>
+
+              <input
+                id="photo-input"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                hidden
+              />
+              <small>Formatos permitidos: JPG, PNG o WEBP. Máximo 5 MB.</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- PASO 6 -->
+        <div class="step final-step" data-step="6">
+          <div class="success-badge">✓</div>
+          <h1>Perfil creado con éxito</h1>
+          <p class="step-description">
+            Tu cuenta y perfil profesional ya están guardados en la base de datos de SkillMatch.
+          </p>
+
+          <div class="final-actions" style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+            <a href="/empleos" class="primary-button">Explorar ofertas de empleo</a>
+            <a href="/perfil" class="back-button" style="text-decoration: none;">Ver mi perfil</a>
+          </div>
+        </div>
+
+        <div class="form-error" id="form-error" role="alert"></div>
+
+        <div class="step-actions" id="step-actions">
+          <button type="button" id="back-button" class="back-button" hidden>
+            Anterior
+          </button>
+
+          <button type="button" id="next-button" class="next-button">
+            Continuar
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <footer class="onboarding-footer">
+      <span>© 2026 SkillMatch</span>
+      <span>Conectando habilidades con oportunidades.</span>
+    </footer>
+  </main>
+
+  <script src="../scripts/onboarding.ts"></script>
+</Layout>

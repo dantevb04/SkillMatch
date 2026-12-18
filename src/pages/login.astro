@@ -1,0 +1,134 @@
+---
+import Layout from "../layouts/Layout.astro";
+import "../styles/global.css";
+import "../styles/onboarding.css";
+---
+
+<Layout title="Iniciar sesión | SkillMatch">
+  <main class="onboarding">
+    <header class="onboarding-header">
+      <a href="/" class="brand">
+        <span class="brand-mark">S</span>
+        <span>Skill<span class="brand-accent">Match</span></span>
+      </a>
+      <span class="header-label">Acceso a la plataforma</span>
+    </header>
+
+    <section class="onboarding-container" style="max-width: 480px;">
+      <form id="login-form" novalidate>
+        <div class="step-icon" style="margin-bottom: 20px;">🔐</div>
+        <h1 class="onboarding-title" style="font-size: 1.65rem; margin-bottom: 8px;">Bienvenido de nuevo</h1>
+        <p class="step-description" style="margin-bottom: 26px;">
+          Ingresa tus credenciales para acceder a tu perfil, tus postulaciones y tus recomendaciones personalizadas.
+        </p>
+
+        <div class="field-group" style="margin-bottom: 18px;">
+          <label for="login-email">Correo electrónico <span>*</span></label>
+          <input
+            id="login-email"
+            type="email"
+            placeholder="ejemplo@correo.com"
+            required
+            autocomplete="email"
+          />
+        </div>
+
+        <div class="field-group" style="margin-bottom: 22px;">
+          <label for="login-password">Contraseña <span>*</span></label>
+          <input
+            id="login-password"
+            type="password"
+            placeholder="••••••••"
+            required
+            autocomplete="current-password"
+          />
+        </div>
+
+        <div class="form-error" id="login-error" role="alert" style="margin-bottom: 16px;"></div>
+
+        <button
+          type="submit"
+          id="login-submit"
+          class="next-button"
+          style="width: 100%; justify-content: center; margin-bottom: 20px;"
+        >
+          Iniciar sesión
+        </button>
+
+        <div class="auth-divider">
+          ¿Aún no tienes cuenta en SkillMatch?
+          <a href="/registro" class="auth-inline-link">
+            Crear mi perfil
+          </a>
+        </div>
+      </form>
+    </section>
+
+    <footer class="onboarding-footer">
+      <span>© 2026 SkillMatch</span>
+      <span>Conectando habilidades con oportunidades.</span>
+    </footer>
+  </main>
+</Layout>
+
+<script>
+  import { loginUserAPI, getAccessToken, getUserSession } from "../services/api";
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const existingToken = getAccessToken();
+    const existingUser = getUserSession();
+    if (existingToken && existingUser) {
+      window.location.href = existingUser.role === "recruiter" ? "/empresas" : "/empleos";
+      return;
+    }
+
+    const form = document.querySelector<HTMLFormElement>("#login-form");
+    const emailInput = document.querySelector<HTMLInputElement>("#login-email");
+    const passwordInput = document.querySelector<HTMLInputElement>("#login-password");
+    const submitBtn = document.querySelector<HTMLButtonElement>("#login-submit");
+    const errorBox = document.querySelector<HTMLElement>("#login-error");
+
+    form?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (errorBox) errorBox.textContent = "";
+
+      const email = emailInput?.value.trim() || "";
+      const password = passwordInput?.value || "";
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      if (!email || !emailRegex.test(email)) {
+        if (errorBox) errorBox.textContent = "Ingresa un correo electrónico válido.";
+        emailInput?.focus();
+        return;
+      }
+
+      if (!password) {
+        if (errorBox) errorBox.textContent = "Ingresa tu contraseña para continuar.";
+        passwordInput?.focus();
+        return;
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Verificando...";
+      }
+
+      try {
+        const data = await loginUserAPI(email, password);
+        if (data.user?.role === "recruiter") {
+          window.location.href = "/empresas";
+        } else {
+          window.location.href = "/empleos";
+        }
+      } catch (err: any) {
+        if (errorBox) {
+          errorBox.textContent = err.message || "Correo o contraseña incorrectos.";
+        }
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Iniciar sesión";
+        }
+      }
+    });
+  });
+</script>

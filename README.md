@@ -1,46 +1,49 @@
-# Astro Starter Kit: Basics
+# SkillMatch
 
-```sh
-npm create astro@latest -- --template basics
-```
+SkillMatch conecta candidatos con vacantes y permite a las empresas publicar ofertas, revisar postulaciones y actualizar su estado. La compatibilidad se calcula a partir del perfil profesional, las habilidades y las preferencias del candidato.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Tecnologías
 
-## 🚀 Project Structure
+- Interfaz: Astro y TypeScript.
+- API: Django REST Framework y JWT.
+- Persistencia: PostgreSQL.
 
-Inside of your Astro project, you'll see the following folders and files:
+## Preparar el entorno
 
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
-```
+1. Instala Node.js, Python y PostgreSQL.
+2. Desde la raíz, instala las dependencias del frontend con `npm install`.
+3. Desde `backend`, crea y activa el entorno virtual e instala las dependencias:
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+   ```powershell
+   python -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   python -m pip install -r requirements.txt
+   ```
 
-## 🧞 Commands
+4. Crea `backend/.env` a partir de `backend/.env.example` y configura la clave secreta y los datos de PostgreSQL. Para usar SkillMatch Orienta, añade `GEMINI_API_KEY=tu_clave` con una clave de Google AI Studio. La clave se usa solo en Django; nunca la pongas en el `.env` público de Astro. El modelo predeterminado es `gemini-3.8-flash` y el límite inicial es de 12 solicitudes por cuenta por hora.
+5. Crea el archivo `.env` del frontend a partir de `.env.example` si la API no está en `http://127.0.0.1:8000/api`.
+6. Desde `backend`, ejecuta `python manage.py migrate`.
 
-All commands are run from the root of the project, from a terminal:
+## Iniciar la aplicación
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+En una terminal, desde `backend` y con el entorno virtual activo, inicia Django con `python manage.py runserver`. En otra terminal, desde la raíz, inicia Astro en segundo plano con `npx astro dev --background`. Astro muestra la dirección local del sitio; la API usa la dirección indicada por `PUBLIC_API_BASE_URL`.
 
-## 👀 Want to learn more?
+Para detener o consultar el servidor de Astro, ejecuta `npx astro dev stop`, `npx astro dev status` o `npx astro dev logs` desde la raíz del proyecto.
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+## Funciones principales
+
+- Registro e inicio de sesión para candidatos y reclutadores.
+- Edición del perfil, búsqueda y filtros de ofertas, afinidad, empleos guardados y postulaciones.
+- Panel de empresas con publicación de vacantes y gestión de postulaciones recibidas.
+- Notificaciones persistentes para nuevas postulaciones y cambios de estado, con opciones para marcar como leídas y eliminarlas.
+- Historial de postulaciones: las anuladas permanecen visibles; solo ellas pueden ocultarse del historial personal y una nueva postulación crea un registro separado.
+- Orientación profesional con Gemini para vacantes activas, habilidades, currículum y práctica de entrevistas. La conversación no se guarda en SkillMatch; se envía a Google junto con los datos profesionales necesarios para responder.
+
+## Comprobaciones
+
+- Frontend: `npm run build`.
+- Backend: `python manage.py check` y `python manage.py test` desde `backend`.
+
+Con el entorno virtual activo, desde `backend`, ejecuta `python manage.py check` y `python manage.py test`. Django y la base PostgreSQL deben estar disponibles antes de probar los endpoints.
+
+Las pruebas de Django usan una base de datos de prueba separada. No apuntes `TEST` a una base de datos con información que quieras conservar.

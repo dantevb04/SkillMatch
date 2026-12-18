@@ -1,0 +1,21 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Header from "../components/Header.astro";
+import Hero from "../components/Hero.astro";
+import JobsSection from "../components/JobsSection.astro";
+import Footer from "../components/Footer.astro";
+
+import "../styles/global.css";
+import "../styles/home.css";
+---
+
+<Layout title="Bolsa de Empleo | SkillMatch">
+  <Header />
+
+  <main>
+    <Hero />
+    <JobsSection />
+  </main>
+
+  <Footer />
+</Layout>

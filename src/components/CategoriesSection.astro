@@ -1,0 +1,37 @@
+
+---
+import { categories as defaultCategories } from "../data/jobs";
+
+const { categories = defaultCategories } = Astro.props;
+---
+
+<section class="section categories-section" id="categorias">
+  <div class="container">
+    <div class="section-heading">
+      <span class="eyebrow">ENCUENTRA TU ÁREA</span>
+      <h2>Hay muchas formas de crecer.</h2>
+      <p>
+        Explora diferentes campos y descubre cuál conecta mejor contigo.
+      </p>
+    </div>
+
+    <div class="categories-grid">
+      {categories.filter((category) => category.name !== "Todas").map((category) => (
+        <button
+          class="category-card"
+          type="button"
+          data-category-link={category.name}
+        >
+          <span class="category-number">{category.number}</span>
+
+          <span class="category-text">
+            <strong>{category.name}</strong>
+            <small>{category.description}</small>
+          </span>
+
+          <span class="category-arrow" aria-hidden="true">↗</span>
+        </button>
+      ))}
+    </div>
+  </div>
+</section>

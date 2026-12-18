@@ -1,0 +1,289 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap');
+
+:root {
+  --font-main: 'DM Sans', sans-serif;
+  --text-color: #1e1b4b;
+  --bg-color: #ffffff;
+  --card-bg: #ffffff;
+  --border-color: #ddd5f3;
+  --border-light: #f0edf7;
+  --primary-color: #7c3aed;
+  --primary-hover: #6d28d9;
+  --primary-light: #ede9fe;
+  --text-muted: #625d7c;
+  --shadow-color: rgba(49, 43, 129, 0.12);
+  --header-bg: rgba(255, 255, 255, 0.85);
+  --input-bg: #ffffff;
+  --drawer-bg: #ffffff;
+}
+
+/* ============ MODO OSCURO GLOBAL ============ */
+html.dark {
+  --text-color: #f1f5f9;
+  --bg-color: #0f172a;
+  --card-bg: #1e293b;
+  --border-color: #334155;
+  --border-light: #273548;
+  --primary-color: #8b5cf6;
+  --primary-hover: #7c3aed;
+  --primary-light: rgba(139, 92, 246, 0.16);
+  --text-muted: #94a3b8;
+  --shadow-color: rgba(0, 0, 0, 0.45);
+  --header-bg: rgba(15, 23, 42, 0.9);
+  --input-bg: #1e293b;
+  --drawer-bg: #1e293b;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-main);
+  color: var(--text-color);
+  background: var(--bg-color);
+  min-width: 320px;
+  min-height: 100vh;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  transition: background-color 250ms ease, color 250ms ease;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+::selection {
+  background: var(--primary-color);
+  color: #ffffff;
+}
+
+/* ============ CONTENEDOR GENERAL ============ */
+.container {
+  width: min(100% - 40px, 1140px);
+  margin-inline: auto;
+}
+
+/* ============ BOTÓN DE MODO OSCURO EN NAVBAR ============ */
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  background: var(--card-bg);
+  color: var(--text-color);
+  font-size: 1.1rem;
+  transition: all 180ms ease;
+  cursor: pointer;
+}
+
+.theme-toggle-btn:hover {
+  background: var(--primary-light);
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
+
+/* ============ NAVBAR Y LÍNEA INDICADORA ============ */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--header-bg);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-light);
+  transition: background-color 250ms ease, border-color 250ms ease, box-shadow 250ms ease;
+}
+
+.site-header.scrolled {
+  box-shadow: 0 10px 30px var(--shadow-color);
+}
+
+.desktop-nav a {
+  position: relative;
+  transition: color 180ms ease;
+}
+
+/* ============ AUTOCOMPLETADO GLOBAL ============ */
+.autocomplete-wrapper {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.autocomplete-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.autocomplete-control input {
+  width: 100%;
+  padding-right: 62px !important;
+}
+
+.autocomplete-control.is-valid input {
+  border-color: #7c3aed !important;
+}
+
+.autocomplete-control.is-invalid input {
+  border-color: #d97706 !important;
+}
+
+.autocomplete-chevron,
+.autocomplete-clear {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.autocomplete-chevron {
+  right: 8px;
+}
+
+.autocomplete-clear {
+  right: 34px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.autocomplete-chevron:hover,
+.autocomplete-clear:hover {
+  background: var(--primary-light);
+  color: var(--primary-color);
+}
+
+.autocomplete-status {
+  margin-top: 6px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  min-height: 16px;
+}
+
+.autocomplete-status.is-valid {
+  color: #5b21b6;
+}
+
+html.dark .autocomplete-status.is-valid {
+  color: #c4b5fd;
+}
+
+.autocomplete-status.is-warning {
+  color: #b45309;
+}
+
+html.dark .autocomplete-status.is-warning {
+  color: #fbbf24;
+}
+
+.autocomplete-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  max-height: 245px;
+  overflow-y: auto;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--card-bg);
+  box-shadow: 0 12px 28px var(--shadow-color);
+}
+
+.autocomplete-list[hidden] {
+  display: none;
+}
+
+.autocomplete-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--border-light);
+  color: var(--text-color);
+  background: var(--card-bg);
+  text-align: left;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.autocomplete-option:last-child {
+  border-bottom: 0;
+}
+
+.autocomplete-option-main {
+  font-weight: 500;
+}
+
+.autocomplete-option-meta {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--primary-light);
+  color: var(--primary-color);
+  flex-shrink: 0;
+}
+
+.autocomplete-option.is-selected .autocomplete-option-main::after {
+  content: " ✓";
+  color: var(--primary-color);
+  font-weight: 800;
+}
+
+.autocomplete-option:hover,
+.autocomplete-option.highlighted {
+  color: var(--primary-color);
+  background: var(--primary-light);
+}
+
+.autocomplete-empty {
+  padding: 13px 15px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  text-align: center;
+}

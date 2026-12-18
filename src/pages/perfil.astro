@@ -1,0 +1,627 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Header from "../components/Header.astro";
+import "../styles/global.css";
+import "../styles/home.css";
+import "../styles/onboarding.css";
+---
+
+<Layout title="Mi Perfil Profesional | SkillMatch">
+  <Header />
+
+  <main class="onboarding" style="padding-top: 32px; padding-bottom: 64px;">
+    <section class="onboarding-container" style="max-width: 740px;">
+      <!-- ESTADO SIN SESIÓN -->
+      <div id="no-profile-view" hidden style="text-align: center; padding: 32px 16px;">
+        <div class="step-icon" style="margin: 0 auto 20px;">👤</div>
+        <h1 style="font-size: 1.5rem; margin-bottom: 10px;">Inicia sesión para ver tu perfil</h1>
+        <p class="step-description" style="margin: 0 auto 24px;">
+          Necesitas acceder con tu cuenta de SkillMatch para gestionar tus preferencias y revisar tus postulaciones.
+        </p>
+        <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+          <a href="/login" class="next-button" style="text-decoration: none;">Iniciar sesión</a>
+          <a href="/registro" class="back-button" style="text-decoration: none;">Crear cuenta</a>
+        </div>
+      </div>
+
+      <!-- VISTA DE PERFIL (MODO LECTURA) -->
+      <div id="profile-read-view" hidden>
+        <div id="profile-feedback" class="form-success" role="status" hidden style="margin-top: 0; margin-bottom: 18px;"></div>
+
+        <div class="surface-header-row" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding-bottom: 24px; margin-bottom: 28px;">
+          <div style="display: flex; align-items: center; gap: 18px;">
+            <div class="photo-preview" style="width: 72px; height: 72px; font-size: 1.5rem; margin-bottom: 0;">
+              <span id="profile-avatar-initials">S</span>
+            </div>
+            <div>
+              <span class="eyebrow" style="margin-bottom: 6px;">Perfil Activo · PostgreSQL</span>
+              <h1 id="view-full-name" class="onboarding-title" style="font-size: 1.55rem; margin: 0 0 4px;">Cargando...</h1>
+              <p id="view-position" class="onboarding-muted" style="margin: 0; font-weight: 600;"></p>
+            </div>
+          </div>
+
+          <button type="button" id="btn-enable-edit" class="next-button">
+            Editar perfil
+          </button>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 26px;">
+          <div class="surface-box">
+            <small class="surface-box-label">UBICACIÓN ACTUAL</small>
+            <strong id="view-location" class="surface-box-value">—</strong>
+          </div>
+
+          <div class="surface-box">
+            <small class="surface-box-label">TITULACIÓN ACADÉMICA</small>
+            <strong id="view-academic-degree" class="surface-box-value">—</strong>
+          </div>
+
+          <div class="surface-box">
+            <small class="surface-box-label">NIVEL DE EXPERIENCIA</small>
+            <strong id="view-experience" class="surface-box-value">—</strong>
+          </div>
+
+          <div class="surface-box">
+            <small class="surface-box-label">DISPONIBILIDAD</small>
+            <strong id="view-interest" class="surface-box-value">—</strong>
+          </div>
+
+          <div class="surface-box">
+            <small class="surface-box-label">MODALIDAD REMOTA</small>
+            <strong id="view-remote" class="surface-box-value">—</strong>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <h3 class="onboarding-title" style="font-size: 0.95rem; margin-bottom: 10px;">Habilidades profesionales</h3>
+          <div class="tags" id="view-skills-tags"></div>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <h3 class="onboarding-title" style="font-size: 0.95rem; margin-bottom: 10px;">Cargos de interés</h3>
+          <div class="tags" id="view-jobs-tags"></div>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <h3 class="onboarding-title" style="font-size: 0.95rem; margin-bottom: 10px;">Ubicaciones preferidas</h3>
+          <div class="tags" id="view-places-tags"></div>
+        </div>
+
+        <div style="margin-bottom: 28px;">
+          <h3 class="onboarding-title" style="font-size: 0.95rem; margin-bottom: 10px;">Preferencias de jornada y modalidad</h3>
+          <div class="tags" id="view-work-prefs-tags"></div>
+        </div>
+
+        <!-- HISTORIAL DE POSTULACIONES DESDE POSTGRESQL -->
+        <div class="surface-footer-row" style="padding-top: 24px; margin-bottom: 28px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;">
+            <h3 class="onboarding-title" style="font-size: 1.05rem; margin: 0;">Mis postulaciones recientes</h3>
+            <div style="display: flex; gap: 14px; flex-wrap: wrap;">
+              <a href="/guardados" class="auth-inline-link" style="font-size: 0.84rem; margin-left: 0;">Empleos guardados →</a>
+              <a href="/postulaciones" class="auth-inline-link" style="font-size: 0.84rem; margin-left: 0;">Ver todas mis postulaciones →</a>
+            </div>
+          </div>
+          <div id="my-applications-list" style="display: grid; gap: 10px;">
+            <span class="onboarding-muted" style="font-size: 0.88rem;">Cargando historial de postulaciones...</span>
+          </div>
+        </div>
+
+        <div class="surface-footer-row" style="display: flex; justify-content: space-between; align-items: center; padding-top: 20px; flex-wrap: wrap; gap: 12px;">
+          <a href="/empleos#empleos" class="btn btn-secondary" style="text-decoration: none;">
+            ← Volver a ofertas de empleo
+          </a>
+          <button type="button" id="btn-logout-profile" style="background: none; border: none; color: #dc2626; font-size: 0.85rem; font-weight: 600; cursor: pointer;">
+            Cerrar sesión
+          </button>
+        </div>
+      </div>
+
+      <!-- FORMULARIO DE EDICIÓN CON VALIDACIÓN ESTRICTA -->
+      <form id="profile-edit-form" hidden novalidate>
+        <div class="surface-header-row" style="margin-bottom: 22px; padding-bottom: 14px;">
+          <h2 class="onboarding-title" style="font-size: 1.35rem; margin: 0 0 4px;">Editar información profesional</h2>
+          <p class="onboarding-muted" style="margin: 0; font-size: 0.9rem;">Los cambios se validan en el servidor, se guardan en PostgreSQL y recalculan tu afinidad.</p>
+        </div>
+
+        <div class="field-group">
+          <label for="edit-full-name">Nombre y apellido <span>*</span></label>
+          <input id="edit-full-name" type="text" required />
+        </div>
+
+        <div class="field-group">
+          <label for="edit-academic-degree">Titulación académica <span>*</span></label>
+          <select id="edit-academic-degree" required></select>
+        </div>
+
+        <div class="field-group">
+          <label for="edit-position">Cargo o título profesional <span>*</span></label>
+          <input id="edit-position" type="text" placeholder="Selecciona un cargo válido..." autocomplete="off" required />
+        </div>
+
+        <div class="field-group">
+          <label for="edit-location">Ubicación actual <span>*</span></label>
+          <input id="edit-location" type="text" placeholder="Selecciona una ubicación válida..." autocomplete="off" required />
+        </div>
+
+        <div class="field-group">
+          <label for="edit-experience">Nivel de experiencia</label>
+          <select id="edit-experience">
+            <option value="student">Estudiante</option>
+            <option value="graduate">Recién graduado</option>
+            <option value="worker">Trabajador con experiencia</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="edit-interest">Estado de búsqueda</label>
+          <select id="edit-interest">
+            <option value="active">Sí, buscando empleo activamente</option>
+            <option value="maybe">Abierto a nuevas oportunidades</option>
+            <option value="no">No busco empleo por ahora</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="edit-skill-input">Habilidades profesionales (máximo 12)</label>
+          <div class="input-row">
+            <input id="edit-skill-input" type="text" placeholder="Busca y añade habilidades..." autocomplete="off" />
+            <button type="button" id="edit-add-skill" class="add-button">Añadir</button>
+          </div>
+          <div class="tags" id="edit-skill-tags"></div>
+        </div>
+
+        <div class="field-group">
+          <label for="edit-job-input">Cargos preferidos (máximo 5)</label>
+          <div class="input-row">
+            <input id="edit-job-input" type="text" placeholder="Busca y añade cargos..." autocomplete="off" />
+            <button type="button" id="edit-add-job" class="add-button">Añadir</button>
+          </div>
+          <div class="tags" id="edit-job-tags"></div>
+        </div>
+
+        <div class="field-group">
+          <label for="edit-place-input">Ubicaciones preferidas (máximo 5)</label>
+          <div class="input-row">
+            <input id="edit-place-input" type="text" placeholder="Busca y añade ubicaciones..." autocomplete="off" />
+            <button type="button" id="edit-add-place" class="add-button">Añadir</button>
+          </div>
+          <div class="tags" id="edit-place-tags"></div>
+        </div>
+
+        <div class="field-group">
+          <label>Preferencias de jornada y modalidad</label>
+          <div class="work-pref-grid" id="edit-work-prefs-grid"></div>
+        </div>
+
+        <label class="remote-option" style="margin-top: 8px;">
+          <input type="checkbox" id="edit-remote" />
+          <span>
+            <strong>Me interesa teletrabajar</strong>
+            <small>Incluir vacantes remotas en mis recomendaciones principales.</small>
+          </span>
+        </label>
+
+        <div class="form-error" id="edit-error" role="alert"></div>
+
+        <div class="step-actions">
+          <button type="button" id="btn-cancel-edit" class="back-button">Cancelar</button>
+          <button type="submit" id="btn-save-edit" class="next-button">Guardar cambios</button>
+        </div>
+      </form>
+    </section>
+  </main>
+</Layout>
+
+<script>
+  import {
+    getAccessToken,
+    fetchProfileAPI,
+    updateProfileAPI,
+    fetchApplicationsAPI,
+    clearAuthSession,
+    extractApiError,
+  } from "../services/api";
+  import {
+    FALLBACK_CATALOGS,
+    loadCatalogs,
+    normalizeText,
+    populateAcademicDegreeSelect,
+    type SkillMatchCatalogs,
+  } from "../scripts/catalogs";
+  import {
+    createStrictMultiCombobox,
+    createStrictSingleCombobox,
+  } from "../scripts/autocomplete";
+
+  document.addEventListener("DOMContentLoaded", async () => {
+    const noProfileView = document.querySelector<HTMLElement>("#no-profile-view");
+    const readView = document.querySelector<HTMLElement>("#profile-read-view");
+    const editForm = document.querySelector<HTMLFormElement>("#profile-edit-form");
+    const profileFeedback = document.querySelector<HTMLElement>("#profile-feedback");
+    const editError = document.querySelector<HTMLElement>("#edit-error");
+
+    const token = getAccessToken();
+    if (!token) {
+      if (noProfileView) noProfileView.hidden = false;
+      return;
+    }
+
+    let catalogs: SkillMatchCatalogs = FALLBACK_CATALOGS;
+    try {
+      catalogs = await loadCatalogs();
+    } catch {
+      catalogs = FALLBACK_CATALOGS;
+    }
+
+    const experienceMap: Record<string, string> = {
+      student: "Estudiante",
+      graduate: "Recién graduado",
+      worker: "Trabajador con experiencia",
+    };
+
+    const interestMap: Record<string, string> = {
+      active: "Buscando empleo activamente",
+      maybe: "Abierto a nuevas oportunidades",
+      no: "No disponible por ahora",
+    };
+
+    const statusMap: Record<string, string> = {
+      pending: "Postulado",
+      reviewed: "En revisión",
+      accepted: "Seleccionado",
+      rejected: "Rechazado",
+      withdrawn: "Anulada",
+    };
+
+    let currentProfile: any = null;
+    const selectedWorkPrefs = new Set<string>();
+
+    const degreeSelect = document.querySelector<HTMLSelectElement>("#edit-academic-degree");
+    const remoteCheckbox = document.querySelector<HTMLInputElement>("#edit-remote");
+    const workPrefsGrid = document.querySelector<HTMLElement>("#edit-work-prefs-grid");
+
+    const locationOptions = catalogs.locations.map((l) => ({
+      value: l.value,
+      label: l.label,
+      meta: l.is_remote ? "Remoto" : l.province,
+    }));
+    const positionOptions = catalogs.positions.map((p) => ({
+      value: p.value,
+      label: p.value,
+      meta: p.category,
+    }));
+    const skillOptions = catalogs.skills.map((s) => ({ value: s, label: s }));
+
+    const editPositionBox = createStrictSingleCombobox({
+      input: document.querySelector<HTMLInputElement>("#edit-position"),
+      options: positionOptions,
+      emptyMessage: "No encontramos ese cargo. Elige una opción válida de la lista.",
+    });
+
+    const editLocationBox = createStrictSingleCombobox({
+      input: document.querySelector<HTMLInputElement>("#edit-location"),
+      options: locationOptions,
+      emptyMessage: "No encontramos esa ubicación. Elige una opción válida de la lista.",
+    });
+
+    const showEditErr = (msg: string) => {
+      if (editError) editError.textContent = msg;
+    };
+
+    const editSkillsBox = createStrictMultiCombobox({
+      input: document.querySelector<HTMLInputElement>("#edit-skill-input"),
+      addButton: document.querySelector<HTMLButtonElement>("#edit-add-skill"),
+      tagsContainer: document.querySelector<HTMLElement>("#edit-skill-tags"),
+      options: skillOptions,
+      maxItems: 12,
+      onError: showEditErr,
+    });
+
+    const editJobsBox = createStrictMultiCombobox({
+      input: document.querySelector<HTMLInputElement>("#edit-job-input"),
+      addButton: document.querySelector<HTMLButtonElement>("#edit-add-job"),
+      tagsContainer: document.querySelector<HTMLElement>("#edit-job-tags"),
+      options: positionOptions,
+      maxItems: 5,
+      onError: showEditErr,
+    });
+
+    const editPlacesBox = createStrictMultiCombobox({
+      input: document.querySelector<HTMLInputElement>("#edit-place-input"),
+      addButton: document.querySelector<HTMLButtonElement>("#edit-add-place"),
+      tagsContainer: document.querySelector<HTMLElement>("#edit-place-tags"),
+      options: locationOptions,
+      maxItems: 5,
+      onError: showEditErr,
+    });
+
+    function renderWorkPrefsEditor() {
+      if (!workPrefsGrid) return;
+      workPrefsGrid.replaceChildren();
+      catalogs.work_preferences.forEach((pref) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const isSelected = selectedWorkPrefs.has(pref);
+        btn.className = `work-pref-pill${isSelected ? " selected" : ""}`;
+        btn.setAttribute("aria-pressed", String(isSelected));
+        btn.textContent = isSelected ? `✓ ${pref}` : pref;
+        btn.addEventListener("click", () => {
+          if (selectedWorkPrefs.has(pref)) {
+            selectedWorkPrefs.delete(pref);
+            if (normalizeText(pref) === "remoto" && remoteCheckbox) {
+              remoteCheckbox.checked = false;
+            }
+          } else {
+            if (selectedWorkPrefs.size >= 6) {
+              showEditErr("Máximo 6 preferencias laborales.");
+              return;
+            }
+            selectedWorkPrefs.add(pref);
+            if (normalizeText(pref) === "remoto" && remoteCheckbox) {
+              remoteCheckbox.checked = true;
+            }
+          }
+          showEditErr("");
+          renderWorkPrefsEditor();
+        });
+        workPrefsGrid.appendChild(btn);
+      });
+    }
+
+    remoteCheckbox?.addEventListener("change", () => {
+      const remoteOpt = catalogs.work_preferences.find((w) => normalizeText(w) === "remoto");
+      if (!remoteOpt) return;
+      if (remoteCheckbox.checked) {
+        if (selectedWorkPrefs.size < 6) selectedWorkPrefs.add(remoteOpt);
+      } else {
+        selectedWorkPrefs.delete(remoteOpt);
+      }
+      renderWorkPrefsEditor();
+    });
+
+    function renderTagsList(containerId: string, items: string[], emptyText: string) {
+      const container = document.querySelector<HTMLElement>(containerId);
+      if (!container) return;
+      container.replaceChildren();
+
+      if (!items || items.length === 0) {
+        const span = document.createElement("span");
+        span.style.color = "#857fa3";
+        span.style.fontSize = "0.85rem";
+        span.textContent = emptyText;
+        container.appendChild(span);
+        return;
+      }
+
+      items.forEach((item) => {
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = item;
+        container.appendChild(tag);
+      });
+    }
+
+    function renderProfileReadView(data: any) {
+      if (!data) return;
+
+      const initials = (data.full_name || "S")
+        .split(" ")
+        .filter(Boolean)
+        .map((n: string) => n[0])
+        .join("")
+        .toUpperCase()
+        .slice(0, 2);
+
+      const avatarEl = document.querySelector("#profile-avatar-initials");
+      if (avatarEl) avatarEl.textContent = initials || "S";
+
+      const nameEl = document.querySelector("#view-full-name");
+      if (nameEl) nameEl.textContent = data.full_name || "Usuario SkillMatch";
+
+      const posEl = document.querySelector("#view-position");
+      if (posEl) posEl.textContent = data.position || "Sin cargo especificado";
+
+      const locEl = document.querySelector("#view-location");
+      if (locEl) locEl.textContent = data.location || "No especificada";
+
+      const degEl = document.querySelector("#view-academic-degree");
+      if (degEl) degEl.textContent = data.academic_degree_label || "No especificada";
+
+      const expEl = document.querySelector("#view-experience");
+      if (expEl) expEl.textContent = experienceMap[data.experience] || "Estudiante";
+
+      const intEl = document.querySelector("#view-interest");
+      if (intEl) intEl.textContent = interestMap[data.job_interest] || "Buscando empleo";
+
+      const remEl = document.querySelector("#view-remote");
+      if (remEl) remEl.textContent = data.remote ? "Sí, disponible para remoto" : "Presencial / Híbrido";
+
+      renderTagsList("#view-skills-tags", data.skills || [], "No has registrado habilidades aún.");
+      renderTagsList("#view-jobs-tags", data.preferred_jobs || [], "No has añadido cargos preferidos.");
+      renderTagsList("#view-places-tags", data.preferred_locations || [], "No has añadido ubicaciones preferidas.");
+      renderTagsList("#view-work-prefs-tags", data.work_preferences || [], "No has seleccionado preferencias de jornada o modalidad.");
+    }
+
+    async function loadApplicationsHistory() {
+      const listContainer = document.querySelector<HTMLElement>("#my-applications-list");
+      if (!listContainer) return;
+
+      try {
+        const apps = await fetchApplicationsAPI();
+        listContainer.replaceChildren();
+
+        if (!apps || apps.length === 0) {
+          const empty = document.createElement("span");
+          empty.className = "onboarding-muted";
+          empty.style.fontSize = "0.88rem";
+          empty.textContent = "Aún no te has postulado a ninguna vacante.";
+          listContainer.appendChild(empty);
+          return;
+        }
+
+        apps.slice(0, 5).forEach((app: any) => {
+          const item = document.createElement("div");
+          item.className = "recruiter-app-card recruiter-app-card--soft";
+
+          const left = document.createElement("div");
+          const titleEl = document.createElement("strong");
+          titleEl.className = "onboarding-title";
+          titleEl.style.cssText = "display: block; font-size: 0.94rem;";
+          titleEl.textContent = app.job_title || "";
+
+          const metaEl = document.createElement("small");
+          metaEl.className = "onboarding-muted";
+          const statusLabel = app.status_label || statusMap[app.status] || "Postulado";
+          metaEl.append(document.createTextNode(`${app.company || ""} · Estado: `));
+          const statusStrong = document.createElement("strong");
+          statusStrong.textContent = statusLabel;
+          metaEl.appendChild(statusStrong);
+
+          left.append(titleEl, metaEl);
+
+          const scorePill = document.createElement("span");
+          scorePill.className = "applicant-score-pill";
+          scorePill.style.cssText = "font-weight: 700; font-size: 0.8rem; padding: 5px 12px;";
+          scorePill.textContent = `${app.match_score ?? 0}% afinidad`;
+
+          item.append(left, scorePill);
+          listContainer.appendChild(item);
+        });
+      } catch {
+        const errSpan = document.createElement("span");
+        errSpan.className = "onboarding-muted";
+        errSpan.style.fontSize = "0.88rem";
+        errSpan.textContent = "No se pudo cargar el historial.";
+        listContainer.replaceChildren(errSpan);
+      }
+    }
+
+    try {
+      if (readView) readView.hidden = false;
+      currentProfile = await fetchProfileAPI();
+      renderProfileReadView(currentProfile);
+      await loadApplicationsHistory();
+    } catch {
+      if (readView) readView.hidden = true;
+      if (noProfileView) noProfileView.hidden = false;
+      return;
+    }
+
+    document.querySelector("#btn-enable-edit")?.addEventListener("click", () => {
+      if (!currentProfile) return;
+
+      showEditErr("");
+      if (profileFeedback) profileFeedback.hidden = true;
+
+      (document.querySelector("#edit-full-name") as HTMLInputElement).value = currentProfile.full_name || "";
+      populateAcademicDegreeSelect(
+        degreeSelect,
+        catalogs.academic_degrees,
+        currentProfile.academic_degree || ""
+      );
+
+      editPositionBox?.setValue(currentProfile.position || "");
+      editLocationBox?.setValue(currentProfile.location || "");
+      (document.querySelector("#edit-experience") as HTMLSelectElement).value = currentProfile.experience || "student";
+      (document.querySelector("#edit-interest") as HTMLSelectElement).value = currentProfile.job_interest || "active";
+
+      editSkillsBox?.setValues(currentProfile.skills || []);
+      editJobsBox?.setValues(currentProfile.preferred_jobs || []);
+      editPlacesBox?.setValues(currentProfile.preferred_locations || []);
+
+      selectedWorkPrefs.clear();
+      (currentProfile.work_preferences || []).forEach((w: string) => selectedWorkPrefs.add(w));
+      if (remoteCheckbox) remoteCheckbox.checked = Boolean(currentProfile.remote);
+      renderWorkPrefsEditor();
+
+      // Si el perfil antiguo tenía valores heredados no válidos, avisar al usuario para que elija de la lista
+      if ((currentProfile.position && !editPositionBox?.isValid()) || (currentProfile.location && !editLocationBox?.isValid())) {
+        showEditErr("Tu perfil tenía un cargo o ubicación anterior no estandarizado. Por favor selecciona opciones válidas de las listas.");
+      }
+
+      if (readView) readView.hidden = true;
+      if (editForm) editForm.hidden = false;
+    });
+
+    document.querySelector("#btn-cancel-edit")?.addEventListener("click", () => {
+      showEditErr("");
+      if (editForm) editForm.hidden = true;
+      if (readView) readView.hidden = false;
+    });
+
+    editForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const saveBtn = document.querySelector<HTMLButtonElement>("#btn-save-edit");
+      showEditErr("");
+
+      const fullName = (document.querySelector("#edit-full-name") as HTMLInputElement).value.trim();
+      const degree = degreeSelect?.value || "";
+      const position = editPositionBox?.getValue() || "";
+      const location = editLocationBox?.getValue() || "";
+
+      if (!fullName) {
+        showEditErr("Ingresa tu nombre y apellido.");
+        return;
+      }
+      if (!degree) {
+        showEditErr("Selecciona una titulación académica válida.");
+        return;
+      }
+      if (!position) {
+        showEditErr("Selecciona un cargo o profesión válida de la lista desplegable.");
+        editPositionBox?.focus();
+        return;
+      }
+      if (!location) {
+        showEditErr("Selecciona una ubicación válida de la lista desplegable.");
+        editLocationBox?.focus();
+        return;
+      }
+
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.textContent = "Guardando...";
+      }
+
+      const payload = {
+        full_name: fullName,
+        academic_degree: degree,
+        position,
+        location,
+        experience: (document.querySelector("#edit-experience") as HTMLSelectElement).value,
+        job_interest: (document.querySelector("#edit-interest") as HTMLSelectElement).value,
+        remote: Boolean(remoteCheckbox?.checked),
+        skills: editSkillsBox?.getValues() || [],
+        preferred_jobs: editJobsBox?.getValues() || [],
+        preferred_locations: editPlacesBox?.getValues() || [],
+        work_preferences: Array.from(selectedWorkPrefs).sort((a, b) =>
+          normalizeText(a).localeCompare(normalizeText(b))
+        ),
+      };
+
+      try {
+        currentProfile = await updateProfileAPI(payload);
+        showEditErr("");
+        renderProfileReadView(currentProfile);
+        if (editForm) editForm.hidden = true;
+        if (readView) readView.hidden = false;
+        if (profileFeedback) {
+          profileFeedback.textContent = "✓ Perfil actualizado correctamente. Tu afinidad se ha recalculado.";
+          profileFeedback.hidden = false;
+        }
+      } catch (err: any) {
+        showEditErr(extractApiError(err, "Error al actualizar el perfil en el servidor."));
+      } finally {
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.textContent = "Guardar cambios";
+        }
+      }
+    });
+
+    document.querySelector("#btn-logout-profile")?.addEventListener("click", () => {
+      clearAuthSession();
+      window.location.href = "/login";
+    });
+  });
+</script>

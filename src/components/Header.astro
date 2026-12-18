@@ -1,0 +1,508 @@
+---
+---
+
+<header class="site-header" id="site-header">
+  <div class="container nav">
+    <a href="/empleos" class="brand" id="header-brand-link" aria-label="SkillMatch inicio">
+      <span class="brand-mark">S</span>
+      <span>Skill<span class="brand-accent">Match</span></span>
+    </a>
+
+    <button
+      type="button"
+      class="menu-toggle"
+      id="menu-toggle"
+      aria-label="Abrir menú de navegación"
+      aria-expanded="false"
+      aria-controls="main-nav"
+    >
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <nav class="desktop-nav" id="main-nav" aria-label="Navegación principal">
+      <a href="/empleos#buscar-empleos" class="nav-link" data-section="buscar-empleos">
+        Buscar empleos
+      </a>
+      <a href="/empleos#empleos" class="nav-link" data-section="empleos">
+        Empleos
+      </a>
+      <a href="/postulaciones" class="nav-link" id="nav-applications-link" data-route="/postulaciones" hidden>
+        Mis postulaciones
+      </a>
+      <a href="/orientacion" class="nav-link" id="nav-ai-link" data-route="/orientacion" hidden>
+        Orientación IA
+      </a>
+      <a href="/guardados" class="nav-link" id="nav-saved-link" data-route="/guardados" hidden>
+        Guardados
+      </a>
+      <a href="/empleos#categorias" class="nav-link" id="nav-categories-link" data-section="categorias">
+        Categorías
+      </a>
+      <a href="/empleos#empresas" class="nav-link" data-section="empresas">
+        Empresas
+      </a>
+    </nav>
+
+    <div class="nav-actions" id="nav-actions">
+      <!-- Botón de Modo Oscuro / Claro -->
+      <button
+        type="button"
+        class="theme-toggle-btn"
+        id="theme-toggle-btn"
+        aria-label="Cambiar tema claro u oscuro"
+        title="Cambiar modo claro / oscuro"
+      >
+        <span id="theme-icon">🌙</span>
+      </button>
+
+      <div class="notifications-control" id="notifications-control" hidden>
+        <button
+          type="button"
+          class="notification-toggle"
+          id="notification-toggle"
+          aria-label="Notificaciones"
+          aria-expanded="false"
+          aria-controls="notification-panel"
+          title="Ver notificaciones"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+            <path d="M10 21h4" />
+          </svg>
+          <span class="notification-count" id="notification-count" hidden>0</span>
+        </button>
+
+        <section class="notification-panel" id="notification-panel" aria-label="Notificaciones" hidden>
+          <div class="notification-panel-heading">
+            <div>
+              <span class="eyebrow">Tu actividad</span>
+              <h2>Notificaciones</h2>
+            </div>
+            <button type="button" class="notification-clear-all" id="notification-clear-all" disabled>
+              Eliminar todas
+            </button>
+          </div>
+          <p class="notification-status" id="notification-status" role="status" aria-live="polite"></p>
+          <div class="notification-list" id="notification-list"></div>
+        </section>
+      </div>
+
+      <a href="/" class="btn btn-secondary nav-cta" id="header-login-btn">
+        Iniciar sesión
+      </a>
+      <a href="/registro" class="btn btn-primary nav-cta" id="header-profile-btn">
+        Crear perfil
+      </a>
+      <button
+        type="button"
+        class="btn btn-secondary nav-cta"
+        id="header-logout-btn"
+        style="display: none;"
+        title="Cerrar sesión"
+      >
+        Salir
+      </button>
+    </div>
+  </div>
+</header>
+
+<script>
+  import {
+    getAccessToken,
+    getUserSession,
+    clearAuthSession,
+    fetchNotificationsAPI,
+    markNotificationReadAPI,
+    deleteNotificationAPI,
+    deleteAllNotificationsAPI,
+    type NotificationItem,
+  } from "../services/api";
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const header = document.querySelector<HTMLElement>("#site-header");
+    const brandLink = document.querySelector<HTMLAnchorElement>("#header-brand-link");
+    const menuToggle = document.querySelector<HTMLButtonElement>("#menu-toggle");
+    const mainNav = document.querySelector<HTMLElement>("#main-nav");
+    const navLinks = document.querySelectorAll<HTMLAnchorElement>(".nav-link");
+
+    const loginBtn = document.querySelector<HTMLAnchorElement>("#header-login-btn");
+    const profileBtn = document.querySelector<HTMLAnchorElement>("#header-profile-btn");
+    const logoutBtn = document.querySelector<HTMLButtonElement>("#header-logout-btn");
+    const navApplicationsLink = document.querySelector<HTMLAnchorElement>("#nav-applications-link");
+    const navAILink = document.querySelector<HTMLAnchorElement>("#nav-ai-link");
+    const navSavedLink = document.querySelector<HTMLAnchorElement>("#nav-saved-link");
+    const navCategoriesLink = document.querySelector<HTMLAnchorElement>("#nav-categories-link");
+    const notificationsControl = document.querySelector<HTMLElement>("#notifications-control");
+    const notificationToggle = document.querySelector<HTMLButtonElement>("#notification-toggle");
+    const notificationPanel = document.querySelector<HTMLElement>("#notification-panel");
+    const notificationCount = document.querySelector<HTMLElement>("#notification-count");
+    const notificationStatus = document.querySelector<HTMLElement>("#notification-status");
+    const notificationList = document.querySelector<HTMLElement>("#notification-list");
+    const clearAllNotificationsBtn = document.querySelector<HTMLButtonElement>("#notification-clear-all");
+
+    // 1. GESTIÓN DEL MODO OSCURO
+    const themeToggleBtn = document.querySelector<HTMLButtonElement>("#theme-toggle-btn");
+    const themeIcon = document.querySelector<HTMLElement>("#theme-icon");
+
+    const updateThemeIcon = (isDark: boolean) => {
+      if (themeIcon) {
+        themeIcon.textContent = isDark ? "☀️" : "🌙";
+      }
+    };
+
+    const isDarkModeActive = document.documentElement.classList.contains("dark");
+    updateThemeIcon(isDarkModeActive);
+
+    themeToggleBtn?.addEventListener("click", () => {
+      const isDark = document.documentElement.classList.toggle("dark");
+      localStorage.setItem("skillmatch-theme", isDark ? "dark" : "light");
+      updateThemeIcon(isDark);
+    });
+
+    // 2. MENÚ MÓVIL DESPLEGABLE
+    const closeMobileMenu = () => {
+      mainNav?.classList.remove("open");
+      menuToggle?.classList.remove("open");
+      menuToggle?.setAttribute("aria-expanded", "false");
+    };
+
+    menuToggle?.addEventListener("click", () => {
+      const isOpen = mainNav?.classList.toggle("open");
+      menuToggle.classList.toggle("open", Boolean(isOpen));
+      menuToggle.setAttribute("aria-expanded", String(Boolean(isOpen)));
+    });
+
+    navLinks.forEach((link) => {
+      link.addEventListener("click", closeMobileMenu);
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && mainNav?.classList.contains("open")) {
+        closeMobileMenu();
+      }
+    });
+
+    document.addEventListener("click", (event) => {
+      if (
+        mainNav?.classList.contains("open") &&
+        header &&
+        !header.contains(event.target as Node)
+      ) {
+        closeMobileMenu();
+      }
+    });
+
+    // 3. EFECTO DE ELEVACIÓN EN HEADER AL HACER SCROLL
+    const handleScroll = () => {
+      if (!header) return;
+      header.classList.toggle("scrolled", window.scrollY > 18);
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
+
+    // 4. INDICADOR ACTIVO DE SECCIÓN / RUTA
+    const currentPath = window.location.pathname.replace(/\/$/, "") || "/";
+    navLinks.forEach((link) => {
+      const route = link.getAttribute("data-route");
+      if (route && currentPath === route) {
+        link.classList.add("active");
+        link.setAttribute("aria-current", "page");
+      }
+    });
+
+    const setActiveNavSection = (id: string) => {
+      navLinks.forEach((link) => {
+        if (link.getAttribute("data-route")) return;
+        const isActive = link.getAttribute("data-section") === id;
+        link.classList.toggle("active", isActive);
+        if (isActive) {
+          link.setAttribute("aria-current", "true");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      });
+    };
+
+    const sections = ["buscar-empleos", "empleos", "categorias", "empresas"]
+      .map((id) => document.getElementById(id))
+      .filter(Boolean) as HTMLElement[];
+
+    if (sections.length > 0) {
+      const observerOptions = {
+        root: null,
+        rootMargin: "-20% 0px -60% 0px",
+        threshold: 0,
+      };
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveNavSection(entry.target.id);
+          }
+        });
+      }, observerOptions);
+
+      sections.forEach((sec) => observer.observe(sec));
+    }
+
+    navLinks.forEach((link) => {
+      link.addEventListener("click", () => {
+        const sectionTarget = link.getAttribute("data-section");
+        if (sectionTarget) setActiveNavSection(sectionTarget);
+      });
+    });
+
+    // 5. SINCRONIZAR ESTADO DE AUTENTICACIÓN JWT
+    const token = getAccessToken();
+    const user = getUserSession();
+
+    if (token && user && profileBtn) {
+      if (notificationsControl) notificationsControl.hidden = false;
+      if (brandLink) brandLink.href = user.role === "recruiter" ? "/empresas" : "/empleos";
+      if (loginBtn) loginBtn.style.display = "none";
+      if (logoutBtn) logoutBtn.style.display = "inline-flex";
+
+      if (user.role === "recruiter") {
+        profileBtn.href = "/empresas";
+        profileBtn.textContent = "🏢 Panel Empresa";
+      } else {
+        if (navApplicationsLink) navApplicationsLink.hidden = false;
+        if (navAILink) navAILink.hidden = false;
+        if (navSavedLink) navSavedLink.hidden = false;
+        if (navCategoriesLink) navCategoriesLink.hidden = true;
+
+        try {
+          const rawProfile = localStorage.getItem("skillmatch-onboarding");
+          const parsed = rawProfile ? JSON.parse(rawProfile) : null;
+          const firstName = parsed?.fullName ? parsed.fullName.trim().split(" ")[0] : "Mi Perfil";
+          profileBtn.href = "/perfil";
+          profileBtn.textContent = `👤 ${firstName}`;
+        } catch {
+          profileBtn.href = "/perfil";
+          profileBtn.textContent = "👤 Mi Perfil";
+        }
+      }
+    } else if (brandLink) {
+      brandLink.href = "/";
+    }
+
+    // 6. NOTIFICACIONES PERSISTENTES SINCRONIZADAS CON EL BACKEND
+    let notificationItems: NotificationItem[] = [];
+    let notificationRequest = 0;
+    const notificationChannel = "BroadcastChannel" in window
+      ? new BroadcastChannel("skillmatch-notifications")
+      : null;
+
+    function updateNotificationCount(unreadCount: number) {
+      if (!notificationCount || !notificationToggle) return;
+      const safeCount = Math.max(0, Number(unreadCount) || 0);
+      notificationCount.textContent = safeCount > 99 ? "99+" : String(safeCount);
+      notificationCount.hidden = safeCount === 0;
+      notificationToggle.setAttribute(
+        "aria-label",
+        safeCount ? `Notificaciones, ${safeCount} sin leer` : "Notificaciones, ninguna sin leer"
+      );
+    }
+
+    function formatNotificationDate(rawDate: string): string {
+      const date = new Date(rawDate);
+      if (Number.isNaN(date.getTime())) return "Fecha no disponible";
+      return new Intl.DateTimeFormat("es-EC", {
+        dateStyle: "medium",
+        timeStyle: "short",
+      }).format(date);
+    }
+
+    function renderNotifications() {
+      if (!notificationList || !notificationStatus || !clearAllNotificationsBtn) return;
+      notificationList.replaceChildren();
+      clearAllNotificationsBtn.disabled = notificationItems.length === 0;
+
+      if (notificationItems.length === 0) {
+        notificationStatus.textContent = "No tienes notificaciones por ahora.";
+        return;
+      }
+
+      notificationStatus.textContent = "";
+      notificationItems.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = `notification-item${item.is_read ? " is-read" : " is-unread"}`;
+
+        const body = document.createElement("a");
+        body.className = "notification-item-body";
+        const target = item.link.startsWith("/") && !item.link.startsWith("//")
+          ? item.link
+          : "/empleos";
+        body.href = target;
+
+        const title = document.createElement("strong");
+        title.className = "notification-item-title";
+        title.textContent = item.title;
+
+        const message = document.createElement("span");
+        message.className = "notification-item-message";
+        message.textContent = item.message;
+
+        const date = document.createElement("time");
+        date.className = "notification-item-date";
+        date.dateTime = item.created_at;
+        date.textContent = formatNotificationDate(item.created_at);
+        body.append(title, message, date);
+        if (!item.is_read) {
+          body.addEventListener("click", async (event) => {
+            event.preventDefault();
+            const marked = await markNotificationAsRead(item.id);
+            if (marked) window.location.assign(target);
+          });
+        }
+
+        const actions = document.createElement("div");
+        actions.className = "notification-item-actions";
+        if (!item.is_read) {
+          const readBtn = document.createElement("button");
+          readBtn.type = "button";
+          readBtn.textContent = "Marcar como leída";
+          readBtn.addEventListener("click", () => void markNotificationAsRead(item.id));
+          actions.appendChild(readBtn);
+        }
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.className = "notification-delete-one";
+        deleteBtn.textContent = "Eliminar";
+        deleteBtn.setAttribute("aria-label", `Eliminar notificación: ${item.title}`);
+        deleteBtn.addEventListener("click", () => void deleteNotification(item.id));
+        actions.appendChild(deleteBtn);
+
+        card.append(body, actions);
+        notificationList.appendChild(card);
+      });
+    }
+
+    async function loadNotifications(showLoading = false) {
+      if (!notificationsControl || !getAccessToken() || !getUserSession()) return;
+      const requestId = ++notificationRequest;
+      if (showLoading && notificationStatus) notificationStatus.textContent = "Cargando notificaciones…";
+      try {
+        const data = await fetchNotificationsAPI();
+        if (requestId !== notificationRequest) return;
+        notificationItems = Array.isArray(data.notifications) ? data.notifications : [];
+        updateNotificationCount(data.unread_count);
+        renderNotifications();
+      } catch {
+        if (requestId !== notificationRequest || !notificationStatus) return;
+        notificationStatus.textContent = "No se pudieron cargar. Vuelve a intentarlo.";
+        if (notificationList) notificationList.replaceChildren();
+      }
+    }
+
+    function announceNotificationChange() {
+      notificationChannel?.postMessage({ type: "changed" });
+      localStorage.setItem("skillmatch-notifications-updated", String(Date.now()));
+    }
+
+    async function markNotificationAsRead(notificationId: string): Promise<boolean> {
+      if (notificationStatus) notificationStatus.textContent = "Guardando…";
+      try {
+        await markNotificationReadAPI(notificationId);
+        await loadNotifications();
+        announceNotificationChange();
+        return true;
+      } catch (error) {
+        if (notificationStatus) {
+          notificationStatus.textContent = error instanceof Error
+            ? error.message
+            : "No se pudo actualizar la notificación.";
+        }
+        return false;
+      }
+    }
+
+    async function deleteNotification(notificationId: string) {
+      if (notificationStatus) notificationStatus.textContent = "Eliminando…";
+      try {
+        await deleteNotificationAPI(notificationId);
+        await loadNotifications();
+        announceNotificationChange();
+      } catch (error) {
+        if (notificationStatus) {
+          notificationStatus.textContent = error instanceof Error
+            ? error.message
+            : "No se pudo eliminar la notificación.";
+        }
+      }
+    }
+
+    clearAllNotificationsBtn?.addEventListener("click", async () => {
+      if (!notificationItems.length) return;
+      const confirmed = window.confirm("¿Eliminar todas tus notificaciones? Esta acción no se puede deshacer.");
+      if (!confirmed) return;
+      clearAllNotificationsBtn.disabled = true;
+      if (notificationStatus) notificationStatus.textContent = "Eliminando notificaciones…";
+      try {
+        await deleteAllNotificationsAPI();
+        await loadNotifications();
+        announceNotificationChange();
+      } catch (error) {
+        if (notificationStatus) {
+          notificationStatus.textContent = error instanceof Error
+            ? error.message
+            : "No se pudieron eliminar las notificaciones.";
+        }
+        clearAllNotificationsBtn.disabled = false;
+      }
+    });
+
+    const closeNotificationPanel = () => {
+      if (!notificationPanel || !notificationToggle) return;
+      notificationPanel.hidden = true;
+      notificationToggle.setAttribute("aria-expanded", "false");
+    };
+
+    notificationToggle?.addEventListener("click", () => {
+      if (!notificationPanel) return;
+      const shouldOpen = notificationPanel.hidden;
+      notificationPanel.hidden = !shouldOpen;
+      notificationToggle.setAttribute("aria-expanded", String(shouldOpen));
+      if (shouldOpen) void loadNotifications(true);
+    });
+
+    document.addEventListener("click", (event) => {
+      if (
+        notificationPanel && !notificationPanel.hidden &&
+        notificationsControl && !notificationsControl.contains(event.target as Node)
+      ) closeNotificationPanel();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeNotificationPanel();
+    });
+
+    notificationChannel?.addEventListener("message", () => void loadNotifications());
+    window.addEventListener("storage", (event) => {
+      if (event.key === "skillmatch-notifications-updated") void loadNotifications();
+      if (event.key === "skillmatch-access-token" || event.key === "skillmatch-user") {
+        const hasSession = Boolean(getAccessToken() && getUserSession());
+        if (notificationsControl) notificationsControl.hidden = !hasSession;
+        if (hasSession) void loadNotifications();
+        else closeNotificationPanel();
+      }
+    });
+    window.addEventListener("focus", () => void loadNotifications());
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) void loadNotifications();
+    });
+    window.setInterval(() => {
+      if (!document.hidden) void loadNotifications();
+    }, 45_000);
+
+    if (token && user) void loadNotifications();
+
+    logoutBtn?.addEventListener("click", () => {
+      clearAuthSession();
+      window.location.href = "/";
+    });
+  });
+</script>

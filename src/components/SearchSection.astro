@@ -1,0 +1,48 @@
+
+<section class="search-section" id="buscador">
+  <div class="container">
+    <div class="search-intro">
+      <span class="eyebrow">EMPIEZA TU BÚSQUEDA</span>
+      <h2>¿Qué oportunidad tienes en mente?</h2>
+      <p>Busca por puesto, habilidad, empresa o ubicación.</p>
+    </div>
+
+    <form class="search-panel" id="job-search">
+      <label class="search-field">
+        <span class="field-icon" aria-hidden="true">⌕</span>
+        <span class="field-content">
+          <span class="field-label">Puesto o habilidad</span>
+          <input
+            id="job-query"
+            name="q"
+            type="search"
+            placeholder="Ej. diseño, programación..."
+          />
+        </span>
+      </label>
+
+      <span class="search-divider"></span>
+
+      <label class="search-field location-field">
+        <span class="field-icon location-icon" aria-hidden="true">⌖</span>
+        <span class="field-content">
+          <span class="field-label">Ubicación o modalidad</span>
+          <input
+            id="job-location"
+            name="location"
+            type="text"
+            placeholder="Ej. Quito, remoto..."
+          />
+        </span>
+      </label>
+
+      <button class="btn btn-primary search-button" type="submit">
+        Buscar <span aria-hidden="true">↗</span>
+      </button>
+    </form>
+
+    <p class="search-hint" id="search-status" aria-live="polite">
+      Explora las ofertas de ejemplo o selecciona un área.
+    </p>
+  </div>
+</section>

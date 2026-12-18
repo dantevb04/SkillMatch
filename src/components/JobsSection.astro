@@ -1,0 +1,1032 @@
+---
+---
+
+<!-- BUSCADOR AVANZADO DE EMPLEO -->
+<section class="section search-section" id="buscar-empleos">
+  <div class="container">
+    <div class="section-heading" style="max-width: 720px; margin-bottom: 24px;">
+      <span class="eyebrow" style="color: #c4b5fd;">BÚSQUEDA AVANZADA DE EMPLEO</span>
+      <h2 style="color: #fff;">Encuentra una oportunidad acorde a tus habilidades</h2>
+      <p style="color: #d8d2f5;">
+        Filtra por cargo, empresa, ubicación, categoría, modalidad, tipo de jornada y ordena por compatibilidad o fecha.
+      </p>
+    </div>
+
+    <form class="onboarding-container search-card-form" id="job-search-form">
+      <div class="search-card-grid">
+        <!-- Puesto, habilidad o empresa -->
+        <div class="field-group" style="margin-bottom: 0;">
+          <label for="search-keyword" class="search-card-label">
+            Cargo, empresa o habilidad
+          </label>
+          <input
+            id="search-keyword"
+            name="keyword"
+            type="text"
+            class="search-card-control"
+            placeholder="Ej. Desarrollador, Nexo, Python..."
+            autocomplete="off"
+          />
+        </div>
+
+        <!-- Ubicación -->
+        <div class="field-group" style="margin-bottom: 0;">
+          <label for="search-location" class="search-card-label">
+            Ubicación o provincia
+          </label>
+          <input
+            id="search-location"
+            name="location"
+            type="text"
+            list="search-location-list"
+            class="search-card-control"
+            placeholder="Ej. Quito, Guayaquil, Pichincha..."
+            autocomplete="off"
+          />
+          <datalist id="search-location-list"></datalist>
+        </div>
+
+        <!-- Modalidad -->
+        <div class="field-group" style="margin-bottom: 0;">
+          <label for="search-modality" class="search-card-label">
+            Modalidad de trabajo
+          </label>
+          <select id="search-modality" name="modality" class="search-card-control" style="cursor: pointer;">
+            <option value="Todas">Todas las modalidades</option>
+            <option value="Remoto">Remoto</option>
+            <option value="Híbrido">Híbrido</option>
+            <option value="Presencial">Presencial</option>
+          </select>
+        </div>
+
+        <!-- Tipo de empleo -->
+        <div class="field-group" style="margin-bottom: 0;">
+          <label for="search-job-type" class="search-card-label">
+            Tipo de empleo
+          </label>
+          <select id="search-job-type" name="job_type" class="search-card-control" style="cursor: pointer;">
+            <option value="Todos">Todos los tipos</option>
+            <option value="Tiempo completo">Tiempo completo</option>
+            <option value="Medio tiempo">Medio tiempo</option>
+            <option value="Prácticas / Pasantía">Prácticas / Pasantía</option>
+            <option value="Por proyecto">Por proyecto</option>
+          </select>
+        </div>
+
+        <!-- Ordenamiento -->
+        <div class="field-group" style="margin-bottom: 0;">
+          <label for="sort-affinity" class="search-card-label">
+            Ordenar resultados
+          </label>
+          <select id="sort-affinity" name="sort" class="search-card-control" style="cursor: pointer;">
+            <option value="recent">Más recientes primero</option>
+            <option value="oldest">Más antiguos primero</option>
+            <option value="high-match">Mayor compatibilidad ⚡</option>
+            <option value="low-match">Menor compatibilidad</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="search-card-footer">
+        <span id="search-hint" class="search-card-hint">
+          Explora las ofertas laborales disponibles en PostgreSQL.
+        </span>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button type="button" class="btn btn-secondary" id="reset-search-btn" style="height: 44px; padding-inline: 16px;">
+            Limpiar filtros
+          </button>
+          <button type="submit" class="btn btn-primary" style="height: 44px; padding-inline: 22px;">
+            Buscar vacantes 🔍
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- EMPLEOS RECOMENDADOS -->
+<section class="section jobs-section" id="empleos">
+  <div class="container">
+    <div class="section-heading jobs-heading">
+      <div>
+        <span class="eyebrow">OPORTUNIDADES ACTIVAS</span>
+        <h2>Catálogo de vacantes</h2>
+        <p>Vacantes conectadas a tu perfil profesional con cálculo de compatibilidad en tiempo real desde PostgreSQL.</p>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <span class="results-label" id="jobs-count">Cargando ofertas...</span>
+      </div>
+    </div>
+
+    <!-- Filtros por Categoría -->
+    <div class="filter-list" id="category-pills" role="tablist" aria-label="Filtrar por categoría">
+      <button type="button" class="filter-chip selected" role="tab" aria-selected="true" data-category="Todas">Todas</button>
+      <button type="button" class="filter-chip" role="tab" aria-selected="false" data-category="Tecnología">Tecnología</button>
+      <button type="button" class="filter-chip" role="tab" aria-selected="false" data-category="Diseño">Diseño</button>
+      <button type="button" class="filter-chip" role="tab" aria-selected="false" data-category="Marketing">Marketing</button>
+      <button type="button" class="filter-chip" role="tab" aria-selected="false" data-category="Administración">Administración</button>
+      <button type="button" class="filter-chip" role="tab" aria-selected="false" data-category="Ingeniería">Ingeniería</button>
+      <button type="button" class="filter-chip" role="tab" aria-selected="false" data-category="Salud y Educación">Salud y Educación</button>
+    </div>
+
+    <div class="jobs-grid" id="jobs-grid">
+      <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #625d7c;">
+        Conectando con la base de datos de SkillMatch...
+      </div>
+    </div>
+
+    <div class="empty-state" id="empty-jobs-state" hidden>
+      <div class="empty-icon">🔍</div>
+      <h3>No encontramos ofertas con esos criterios</h3>
+      <p>Prueba ajustando los filtros de búsqueda, ubicación, modalidad, tipo de empleo o categoría.</p>
+      <button type="button" class="btn btn-secondary" id="empty-reset-btn">
+        Mostrar todas las ofertas
+      </button>
+    </div>
+
+    <p class="demo-note" style="margin-top: 30px;">
+      Estas vacantes de muestra permiten probar la compatibilidad, el guardado y el seguimiento de postulaciones en SkillMatch.
+    </p>
+  </div>
+</section>
+
+<!-- CATEGORÍAS -->
+<section class="section categories-section" id="categorias">
+  <div class="container">
+    <div class="section-heading">
+      <span class="eyebrow">ÁREAS PROFESIONALES</span>
+      <h2>Explora por categoría</h2>
+      <p>Selecciona un área para filtrar las vacantes disponibles al instante.</p>
+    </div>
+
+    <div class="categories-grid">
+      <button type="button" class="category-card" data-filter-category="Tecnología">
+        <span class="category-number">01</span>
+        <div class="category-text">
+          <strong>Tecnología</strong>
+          <small>Desarrollo web, software, datos y soporte técnico.</small>
+        </div>
+        <span class="category-arrow">→</span>
+      </button>
+
+      <button type="button" class="category-card" data-filter-category="Diseño">
+        <span class="category-number">02</span>
+        <div class="category-text">
+          <strong>Diseño</strong>
+          <small>Diseño gráfico, UX/UI, identidad visual y multimedia.</small>
+        </div>
+        <span class="category-arrow">→</span>
+      </button>
+
+      <button type="button" class="category-card" data-filter-category="Marketing">
+        <span class="category-number">03</span>
+        <div class="category-text">
+          <strong>Marketing</strong>
+          <small>Redes sociales, contenido, analítica y publicidad digital.</small>
+        </div>
+        <span class="category-arrow">→</span>
+      </button>
+
+      <button type="button" class="category-card" data-filter-category="Administración">
+        <span class="category-number">04</span>
+        <div class="category-text">
+          <strong>Administración</strong>
+          <small>Gestión documental, operaciones y atención al cliente.</small>
+        </div>
+        <span class="category-arrow">→</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- EMPRESAS -->
+<section class="section companies-section" id="empresas">
+  <div class="container">
+    <div class="companies-panel">
+      <div class="companies-copy">
+        <span class="eyebrow">PARA ORGANIZACIONES</span>
+        <h2>¿Representas a una empresa? Publica tus vacantes y conecta con talento afín</h2>
+        <p>
+          Evalúa candidatos según compatibilidad real de habilidades, gestiona postulaciones desde un panel centralizado y agiliza tus procesos de selección.
+        </p>
+      </div>
+
+      <a href="/empresas" class="btn btn-large">
+        Portal de empresas →
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- DRAWER LATERAL DE DETALLE DE EMPLEO -->
+<div class="job-drawer-backdrop" id="job-drawer-backdrop" hidden>
+  <aside
+    class="job-drawer"
+    id="job-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="drawer-job-title"
+  >
+    <button type="button" class="drawer-close" id="drawer-close-btn" aria-label="Cerrar detalle">
+      ×
+    </button>
+
+    <div class="drawer-header">
+      <div class="drawer-company-mark company-mark lavender" id="drawer-company-badge">SM</div>
+      <div>
+        <span class="drawer-company" id="drawer-company-name">Empresa</span>
+        <h2 id="drawer-job-title">Título de la vacante</h2>
+      </div>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 18px;">
+      <span class="job-type" id="drawer-category">Categoría</span>
+      <span class="job-match-badge" id="drawer-match-badge">0% afinidad</span>
+      <span class="job-applied-badge" id="drawer-applied-badge" hidden>Postulado</span>
+      <span class="drawer-posted-date" id="drawer-posted-date">Hoy</span>
+    </div>
+
+    <div class="drawer-meta-grid">
+      <div class="meta-box">
+        <small>Ubicación</small>
+        <strong id="drawer-location">—</strong>
+      </div>
+      <div class="meta-box">
+        <small>Jornada</small>
+        <strong id="drawer-type">—</strong>
+      </div>
+      <div class="meta-box">
+        <small>Salario estimado</small>
+        <strong id="drawer-salary">—</strong>
+      </div>
+      <div class="meta-box">
+        <small>Nivel</small>
+        <strong id="drawer-level">—</strong>
+      </div>
+    </div>
+
+    <div class="drawer-section">
+      <h3>Análisis de compatibilidad con tu perfil</h3>
+      <ul id="drawer-match-reasons" class="drawer-reasons-list"></ul>
+      <div id="drawer-missing-wrap" hidden>
+        <strong class="drawer-missing-title">Aspectos por fortalecer o diferenciales:</strong>
+        <ul id="drawer-missing-list" class="drawer-missing-list"></ul>
+      </div>
+    </div>
+
+    <div class="drawer-section">
+      <h3>Descripción del puesto</h3>
+      <p id="drawer-description"></p>
+    </div>
+
+    <div class="drawer-section">
+      <h3>Habilidades requeridas</h3>
+      <div class="drawer-skills" id="drawer-skills"></div>
+    </div>
+
+    <div class="drawer-actions">
+      <div class="apply-feedback" id="drawer-apply-feedback"></div>
+      <div class="drawer-actions-row">
+        <button type="button" class="btn btn-secondary drawer-save-btn" id="drawer-save-btn">
+          Guardar
+        </button>
+        <button type="button" class="btn btn-primary btn-apply" id="drawer-apply-btn">
+          Postularme
+        </button>
+      </div>
+      <a href="/postulaciones" id="drawer-view-app-link" class="auth-inline-link" style="text-align: center; font-size: 0.84rem; margin: 0;" hidden>
+        Ver estado en Mis postulaciones →
+      </a>
+    </div>
+  </aside>
+</div>
+
+<div class="jobs-toast" id="jobs-toast" role="status" hidden></div>
+
+<script>
+  import {
+    fetchJobsAPI,
+    fetchJobDetailAPI,
+    applyToJobAPI,
+    saveJobAPI,
+    unsaveJobAPI,
+    getAccessToken,
+    getUserSession,
+  } from "../services/api";
+  import { FALLBACK_CATALOGS, loadCatalogs } from "../scripts/catalogs";
+
+  interface JobItem {
+    id: string;
+    company: string;
+    initials: string;
+    title: string;
+    category: string;
+    location: string;
+    type: string;
+    color: string;
+    description: string;
+    salary: string;
+    postedDate: string;
+    createdAt?: string;
+    experienceLevel: string;
+    skills: string[];
+    matchScore: number;
+    matchLevel?: string;
+    matchReasons?: string[];
+    missingRequirements?: string[];
+    hasApplied: boolean;
+    applicationStatus?: string | null;
+    isSaved: boolean;
+  }
+
+  function createBookmarkSvg(filled: boolean): SVGSVGElement {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("width", "16");
+    svg.setAttribute("height", "16");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", filled ? "currentColor" : "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "2");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", "M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z");
+    svg.appendChild(path);
+    return svg;
+  }
+
+  document.addEventListener("DOMContentLoaded", async () => {
+    const jobsGrid = document.querySelector<HTMLElement>("#jobs-grid");
+    const jobsCount = document.querySelector<HTMLElement>("#jobs-count");
+    const emptyState = document.querySelector<HTMLElement>("#empty-jobs-state");
+    const resetSearchBtn = document.querySelector<HTMLButtonElement>("#reset-search-btn");
+    const emptyResetBtn = document.querySelector<HTMLButtonElement>("#empty-reset-btn");
+    const searchHint = document.querySelector<HTMLElement>("#search-hint");
+    const toastEl = document.querySelector<HTMLElement>("#jobs-toast");
+
+    const searchForm = document.querySelector<HTMLFormElement>("#job-search-form");
+    const keywordInput = document.querySelector<HTMLInputElement>("#search-keyword");
+    const locationInput = document.querySelector<HTMLInputElement>("#search-location");
+    const locationDataList = document.querySelector<HTMLDataListElement>("#search-location-list");
+    const modalitySelect = document.querySelector<HTMLSelectElement>("#search-modality");
+    const jobTypeSelect = document.querySelector<HTMLSelectElement>("#search-job-type");
+    const sortSelect = document.querySelector<HTMLSelectElement>("#sort-affinity");
+
+    const categoryPills = document.querySelectorAll<HTMLButtonElement>("#category-pills .filter-chip");
+    const categoryCards = document.querySelectorAll<HTMLButtonElement>(".category-card");
+
+    const drawerBackdrop = document.querySelector<HTMLElement>("#job-drawer-backdrop");
+    const drawer = document.querySelector<HTMLElement>("#job-drawer");
+    const drawerCloseBtn = document.querySelector<HTMLButtonElement>("#drawer-close-btn");
+    const drawerApplyBtn = document.querySelector<HTMLButtonElement>("#drawer-apply-btn");
+    const drawerSaveBtn = document.querySelector<HTMLButtonElement>("#drawer-save-btn");
+    const drawerViewAppLink = document.querySelector<HTMLAnchorElement>("#drawer-view-app-link");
+    const drawerAppliedBadge = document.querySelector<HTMLElement>("#drawer-applied-badge");
+    const drawerFeedback = document.querySelector<HTMLElement>("#drawer-apply-feedback");
+
+    let allJobs: JobItem[] = [];
+    let selectedCategory = "Todas";
+    let selectedJob: JobItem | null = null;
+    let lastFocusedElement: HTMLElement | null = null;
+    let latestRequestId = 0;
+    let toastTimer: number | undefined;
+    let searchDebounce: number | undefined;
+
+    const ALLOWED_COLORS = new Set(["lavender", "peach", "blue", "green"]);
+
+    function showToast(message: string, isError = false) {
+      if (!toastEl) return;
+      toastEl.textContent = message;
+      toastEl.classList.toggle("is-error", isError);
+      toastEl.hidden = false;
+      if (toastTimer) window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => {
+        toastEl.hidden = true;
+      }, 3600);
+    }
+
+    function populateLocationDatalist(locations: { value: string }[]) {
+      if (!locationDataList) return;
+      locationDataList.replaceChildren();
+      locations.forEach((loc) => {
+        const opt = document.createElement("option");
+        opt.value = loc.value;
+        locationDataList.appendChild(opt);
+      });
+    }
+
+    populateLocationDatalist(FALLBACK_CATALOGS.locations);
+    loadCatalogs()
+      .then((cats) => populateLocationDatalist(cats.locations))
+      .catch(() => {});
+
+    function sanitizeColor(color?: string): string {
+      return color && ALLOWED_COLORS.has(color) ? color : "lavender";
+    }
+
+    function formatMatchBadge(job: JobItem): string {
+      const levelText = job.matchLevel ? ` · ${job.matchLevel}` : "";
+      return `${job.matchScore}% afinidad${levelText}`;
+    }
+
+    function setActiveCategoryPill(category: string) {
+      categoryPills.forEach((pill) => {
+        const isSelected = pill.dataset.category === category;
+        pill.classList.toggle("selected", isSelected);
+        pill.setAttribute("aria-selected", String(isSelected));
+      });
+    }
+
+    function updateDrawerActionState(job: JobItem) {
+      const currentUser = getUserSession();
+
+      if (drawerAppliedBadge) {
+        drawerAppliedBadge.hidden = !job.hasApplied;
+        const isWithdrawn = job.applicationStatus === "withdrawn";
+        drawerAppliedBadge.textContent = isWithdrawn ? "Anulada" : "Postulado";
+        drawerAppliedBadge.classList.toggle("is-withdrawn", isWithdrawn);
+      }
+      if (drawerViewAppLink) {
+        drawerViewAppLink.hidden = !job.hasApplied;
+      }
+
+      if (drawerSaveBtn) {
+        if (currentUser?.role === "recruiter") {
+          drawerSaveBtn.hidden = true;
+        } else {
+          drawerSaveBtn.hidden = false;
+          drawerSaveBtn.disabled = false;
+          drawerSaveBtn.textContent = job.isSaved ? "★ Guardado" : "☆ Guardar";
+          drawerSaveBtn.setAttribute("aria-pressed", String(job.isSaved));
+        }
+      }
+
+      if (drawerApplyBtn) {
+        if (currentUser?.role === "recruiter") {
+          drawerApplyBtn.disabled = true;
+          drawerApplyBtn.textContent = "Solo candidatos pueden postular";
+        } else if (job.hasApplied) {
+          drawerApplyBtn.disabled = true;
+          drawerApplyBtn.textContent = job.applicationStatus === "withdrawn"
+            ? "Postulación anulada"
+            : "✓ Ya postulaste";
+        } else {
+          drawerApplyBtn.disabled = false;
+          drawerApplyBtn.textContent = "Postularme";
+        }
+      }
+    }
+
+    async function handleToggleSave(job: JobItem, triggerBtn?: HTMLButtonElement) {
+      const token = getAccessToken();
+      const currentUser = getUserSession();
+
+      if (!token) {
+        showToast("Inicia sesión para guardar empleos en tu lista.", true);
+        return;
+      }
+      if (currentUser?.role === "recruiter") {
+        showToast("Solo las cuentas de candidato pueden guardar empleos.", true);
+        return;
+      }
+
+      if (triggerBtn) triggerBtn.disabled = true;
+
+      try {
+        if (job.isSaved) {
+          await unsaveJobAPI(job.id);
+          job.isSaved = false;
+          showToast("Empleo eliminado de guardados.");
+        } else {
+          await saveJobAPI(job.id);
+          job.isSaved = true;
+          showToast("✓ Empleo guardado en tu lista.");
+        }
+        renderJobsList(allJobs);
+        if (selectedJob && selectedJob.id === job.id) {
+          updateDrawerActionState(job);
+        }
+      } catch (err: any) {
+        showToast(err?.message || "No se pudo actualizar el empleo guardado.", true);
+      } finally {
+        if (triggerBtn) triggerBtn.disabled = false;
+      }
+    }
+
+    async function handleApply(job: JobItem, inlineBtn?: HTMLButtonElement) {
+      if (job.hasApplied) return;
+
+      const token = getAccessToken();
+      const currentUser = getUserSession();
+
+      if (!token) {
+        if (drawerBackdrop && !drawerBackdrop.hidden && drawerFeedback) {
+          drawerFeedback.style.color = "#dc2626";
+          drawerFeedback.innerHTML = `Debes <a href="/login" style="color: #7c3aed; text-decoration: underline;">iniciar sesión</a> o <a href="/registro" style="color: #7c3aed; text-decoration: underline;">crear un perfil</a> para postularte.`;
+        } else {
+          showToast("Inicia sesión para postularte a esta oferta.", true);
+          openJobDrawer(job);
+          if (drawerFeedback) {
+            drawerFeedback.style.color = "#dc2626";
+            drawerFeedback.innerHTML = `Debes <a href="/login" style="color: #7c3aed; text-decoration: underline;">iniciar sesión</a> o <a href="/registro" style="color: #7c3aed; text-decoration: underline;">crear un perfil</a> para postularte.`;
+          }
+        }
+        return;
+      }
+
+      if (currentUser?.role === "recruiter") {
+        const msg = "Solo las cuentas de candidato pueden postularse a vacantes.";
+        if (drawerFeedback) {
+          drawerFeedback.style.color = "#dc2626";
+          drawerFeedback.textContent = msg;
+        }
+        showToast(msg, true);
+        return;
+      }
+
+      if (inlineBtn) {
+        inlineBtn.disabled = true;
+        inlineBtn.textContent = "Enviando...";
+      }
+      if (selectedJob?.id === job.id && drawerApplyBtn) {
+        drawerApplyBtn.disabled = true;
+        drawerApplyBtn.textContent = "Enviando postulación...";
+      }
+
+      try {
+        const res = await applyToJobAPI(job.id);
+        job.hasApplied = true;
+        if (res?.application?.match_score !== undefined) {
+          job.matchScore = res.application.match_score;
+        }
+        if (selectedJob?.id === job.id) {
+          updateDrawerActionState(job);
+          if (drawerFeedback) {
+            drawerFeedback.style.color = "#166534";
+            drawerFeedback.textContent = res.message || "¡Tu postulación fue registrada con éxito!";
+          }
+        }
+        showToast("✓ Postulación registrada en PostgreSQL.");
+        renderJobsList(allJobs);
+      } catch (err: any) {
+        if (err?.alreadyApplied) {
+          job.hasApplied = true;
+          renderJobsList(allJobs);
+          if (selectedJob?.id === job.id) {
+            updateDrawerActionState(job);
+          }
+          showToast("Ya te habías postulado a esta oferta.");
+          return;
+        }
+        if (inlineBtn) {
+          inlineBtn.disabled = false;
+          inlineBtn.textContent = "Postularme";
+        }
+        if (selectedJob?.id === job.id && drawerApplyBtn) {
+          drawerApplyBtn.disabled = false;
+          drawerApplyBtn.textContent = "Postularme";
+          if (drawerFeedback) {
+            drawerFeedback.style.color = "#dc2626";
+            drawerFeedback.textContent = err.message || "Error al enviar la postulación.";
+          }
+        }
+        showToast(err?.message || "No se pudo completar la postulación.", true);
+      }
+    }
+
+    function createJobCardElement(job: JobItem, index: number): HTMLElement {
+      const card = document.createElement("article");
+      card.className = `job-card${job.hasApplied ? " job-card--applied" : ""}`;
+      card.dataset.jobId = job.id;
+      card.style.animationDelay = `${Math.min(index * 30, 300)}ms`;
+
+      const top = document.createElement("div");
+      top.className = "job-card-top";
+
+      const mark = document.createElement("div");
+      mark.className = `company-mark ${sanitizeColor(job.color)}`;
+      mark.textContent = job.initials || "SM";
+
+      const badges = document.createElement("div");
+      badges.className = "job-badges";
+
+      const matchBadge = document.createElement("span");
+      matchBadge.className = "job-match-badge";
+      matchBadge.textContent = formatMatchBadge(job);
+      badges.appendChild(matchBadge);
+
+      const categoryBadge = document.createElement("span");
+      categoryBadge.className = "job-type";
+      categoryBadge.textContent = job.category;
+      badges.appendChild(categoryBadge);
+
+      if (job.hasApplied) {
+        const appliedBadge = document.createElement("span");
+        const isWithdrawn = job.applicationStatus === "withdrawn";
+        appliedBadge.className = `job-applied-badge${isWithdrawn ? " is-withdrawn" : ""}`;
+        appliedBadge.textContent = isWithdrawn ? "Anulada" : "Postulado";
+        badges.appendChild(appliedBadge);
+      }
+
+      const saveBtn = document.createElement("button");
+      saveBtn.type = "button";
+      saveBtn.className = `job-save-btn${job.isSaved ? " is-saved" : ""}`;
+      saveBtn.setAttribute("aria-pressed", String(job.isSaved));
+      saveBtn.setAttribute(
+        "aria-label",
+        job.isSaved ? `Quitar ${job.title} de guardados` : `Guardar ${job.title}`
+      );
+      saveBtn.title = job.isSaved ? "Guardado (clic para quitar)" : "Guardar empleo";
+      saveBtn.appendChild(createBookmarkSvg(Boolean(job.isSaved)));
+      saveBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        handleToggleSave(job, saveBtn);
+      });
+
+      const rightControls = document.createElement("div");
+      rightControls.style.cssText = "display: flex; align-items: flex-start; gap: 6px;";
+      rightControls.append(badges, saveBtn);
+
+      top.append(mark, rightControls);
+
+      const companyEl = document.createElement("p");
+      companyEl.className = "job-company";
+      companyEl.textContent = job.company;
+
+      const titleEl = document.createElement("h3");
+      titleEl.textContent = job.title;
+
+      const descEl = document.createElement("p");
+      descEl.className = "job-description";
+      descEl.textContent = job.description;
+
+      const salaryEl = document.createElement("div");
+      salaryEl.className = "job-salary-tag";
+      salaryEl.textContent = job.salary || "A convenir";
+
+      const metaEl = document.createElement("div");
+      metaEl.className = "job-meta";
+
+      const locSpan = document.createElement("span");
+      locSpan.textContent = `📍 ${job.location}`;
+
+      const dotSpan = document.createElement("span");
+      dotSpan.className = "meta-dot";
+
+      const typeSpan = document.createElement("span");
+      typeSpan.textContent = `🕒 ${job.type}`;
+
+      const dateDot = document.createElement("span");
+      dateDot.className = "meta-dot";
+
+      const dateSpan = document.createElement("span");
+      dateSpan.textContent = job.postedDate;
+
+      metaEl.append(locSpan, dotSpan, typeSpan, dateDot, dateSpan);
+
+      const footer = document.createElement("div");
+      footer.className = "job-card-footer";
+
+      const detailsBtn = document.createElement("button");
+      detailsBtn.type = "button";
+      detailsBtn.className = "job-link open-job-btn";
+
+      const btnText = document.createElement("span");
+      btnText.textContent = job.hasApplied ? "Ver postulación" : "Ver detalles";
+
+      const btnArrow = document.createElement("span");
+      btnArrow.textContent = "→";
+      detailsBtn.append(btnText, btnArrow);
+      detailsBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openJobDrawer(job);
+      });
+
+      const applyBtn = document.createElement("button");
+      applyBtn.type = "button";
+      applyBtn.className = `job-apply-inline-btn${job.hasApplied ? " is-applied" : ""}`;
+      if (job.hasApplied) {
+        const isWithdrawn = job.applicationStatus === "withdrawn";
+        applyBtn.textContent = isWithdrawn ? "Anulada" : "Ya postulaste";
+        if (isWithdrawn) applyBtn.classList.add("is-withdrawn");
+        applyBtn.disabled = true;
+      } else {
+        applyBtn.textContent = "Postularme";
+        applyBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          handleApply(job, applyBtn);
+        });
+      }
+
+      footer.append(detailsBtn, applyBtn);
+
+      card.append(top, companyEl, titleEl, descEl, salaryEl, metaEl, footer);
+      card.addEventListener("click", () => openJobDrawer(job));
+      return card;
+    }
+
+    function renderJobsList(jobs: JobItem[]) {
+      if (!jobsGrid) return;
+      jobsGrid.replaceChildren();
+
+      const sortVal = sortSelect?.value || "recent";
+      const sortedJobs = [...jobs];
+      if (sortVal === "high-match") {
+        sortedJobs.sort((a, b) => b.matchScore - a.matchScore);
+      } else if (sortVal === "low-match") {
+        sortedJobs.sort((a, b) => a.matchScore - b.matchScore);
+      } else if (sortVal === "oldest") {
+        sortedJobs.sort((a, b) =>
+          (a.createdAt || "").localeCompare(b.createdAt || "")
+        );
+      } else {
+        sortedJobs.sort((a, b) =>
+          (b.createdAt || "").localeCompare(a.createdAt || "")
+        );
+      }
+
+      if (jobsCount) {
+        jobsCount.textContent = `${sortedJobs.length} ${sortedJobs.length === 1 ? "oferta disponible" : "ofertas disponibles"}`;
+      }
+
+      const keywordVal = keywordInput?.value.trim() || "";
+      const locationVal = locationInput?.value.trim() || "";
+      const modalityVal = modalitySelect?.value || "Todas";
+      const jobTypeVal = jobTypeSelect?.value || "Todos";
+
+      const hasFilters =
+        selectedCategory !== "Todas" ||
+        Boolean(keywordVal) ||
+        Boolean(locationVal) ||
+        modalityVal !== "Todas" ||
+        jobTypeVal !== "Todos" ||
+        sortVal !== "recent";
+
+      if (searchHint) {
+        if (hasFilters) {
+          const parts: string[] = [];
+          if (selectedCategory !== "Todas") parts.push(`Cat: ${selectedCategory}`);
+          if (keywordVal) parts.push(`Búsqueda: "${keywordVal}"`);
+          if (locationVal) parts.push(`Ubicación: "${locationVal}"`);
+          if (modalityVal !== "Todas") parts.push(`Modalidad: ${modalityVal}`);
+          if (jobTypeVal !== "Todos") parts.push(`Tipo: ${jobTypeVal}`);
+          if (sortVal === "high-match") parts.push("Orden: Mayor compatibilidad");
+          if (sortVal === "low-match") parts.push("Orden: Menor compatibilidad");
+          if (sortVal === "oldest") parts.push("Orden: Más antiguos");
+          searchHint.textContent = `Filtros activos → ${parts.join(" · ")}`;
+        } else {
+          searchHint.textContent = "Explora las ofertas laborales disponibles en PostgreSQL.";
+        }
+      }
+
+      if (sortedJobs.length === 0) {
+        if (emptyState) emptyState.hidden = false;
+        return;
+      }
+
+      if (emptyState) emptyState.hidden = true;
+
+      const fragment = document.createDocumentFragment();
+      sortedJobs.forEach((job, index) => {
+        fragment.appendChild(createJobCardElement(job, index));
+      });
+      jobsGrid.appendChild(fragment);
+    }
+
+    function openJobDrawer(job: JobItem) {
+      selectedJob = job;
+      if (!drawer || !drawerBackdrop) return;
+      lastFocusedElement = document.activeElement as HTMLElement | null;
+
+      const badge = document.querySelector<HTMLElement>("#drawer-company-badge");
+      if (badge) {
+        badge.textContent = job.initials || "SM";
+        badge.className = `drawer-company-mark company-mark ${sanitizeColor(job.color)}`;
+      }
+
+      const compName = document.querySelector("#drawer-company-name");
+      if (compName) compName.textContent = job.company;
+
+      const postedDate = document.querySelector("#drawer-posted-date");
+      if (postedDate) postedDate.textContent = job.postedDate;
+
+      const catEl = document.querySelector("#drawer-category");
+      if (catEl) catEl.textContent = job.category;
+
+      const matchEl = document.querySelector("#drawer-match-badge");
+      if (matchEl) matchEl.textContent = formatMatchBadge(job);
+
+      const reasonsList = document.querySelector<HTMLElement>("#drawer-match-reasons");
+      if (reasonsList) {
+        reasonsList.replaceChildren();
+        const reasons =
+          job.matchReasons && job.matchReasons.length > 0
+            ? job.matchReasons
+            : ["Compatibilidad evaluada según tu perfil profesional."];
+        reasons.forEach((reason) => {
+          const li = document.createElement("li");
+          li.textContent = reason;
+          reasonsList.appendChild(li);
+        });
+      }
+
+      const missingWrap = document.querySelector<HTMLElement>("#drawer-missing-wrap");
+      const missingList = document.querySelector<HTMLElement>("#drawer-missing-list");
+      if (missingWrap && missingList) {
+        missingList.replaceChildren();
+        const missing = job.missingRequirements || [];
+        if (missing.length > 0) {
+          missing.forEach((item) => {
+            const li = document.createElement("li");
+            li.textContent = item;
+            missingList.appendChild(li);
+          });
+          missingWrap.hidden = false;
+        } else {
+          missingWrap.hidden = true;
+        }
+      }
+
+      const titleEl = document.querySelector("#drawer-job-title");
+      if (titleEl) titleEl.textContent = job.title;
+
+      const locEl = document.querySelector("#drawer-location");
+      if (locEl) locEl.textContent = job.location;
+
+      const typeEl = document.querySelector("#drawer-type");
+      if (typeEl) typeEl.textContent = job.type;
+
+      const salEl = document.querySelector("#drawer-salary");
+      if (salEl) salEl.textContent = job.salary || "A convenir";
+
+      const lvlEl = document.querySelector("#drawer-level");
+      if (lvlEl) lvlEl.textContent = job.experienceLevel || "Junior";
+
+      const descEl = document.querySelector("#drawer-description");
+      if (descEl) descEl.textContent = job.description;
+
+      const skillsContainer = document.querySelector("#drawer-skills");
+      if (skillsContainer) {
+        skillsContainer.replaceChildren();
+        (job.skills || []).forEach((skill) => {
+          const span = document.createElement("span");
+          span.className = "drawer-skill-tag";
+          span.textContent = skill;
+          skillsContainer.appendChild(span);
+        });
+      }
+
+      if (drawerFeedback) drawerFeedback.textContent = "";
+      updateDrawerActionState(job);
+
+      drawerBackdrop.hidden = false;
+      requestAnimationFrame(() => {
+        drawerBackdrop.classList.add("open");
+        drawerCloseBtn?.focus();
+      });
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeJobDrawer() {
+      if (!drawerBackdrop) return;
+      drawerBackdrop.classList.remove("open");
+      document.body.style.overflow = "";
+      window.setTimeout(() => {
+        if (!drawerBackdrop.classList.contains("open")) {
+          drawerBackdrop.hidden = true;
+          lastFocusedElement?.focus();
+          lastFocusedElement = null;
+        }
+      }, 280);
+    }
+
+    drawerCloseBtn?.addEventListener("click", closeJobDrawer);
+    drawerBackdrop?.addEventListener("click", (event) => {
+      if (event.target === drawerBackdrop) {
+        closeJobDrawer();
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && drawerBackdrop && !drawerBackdrop.hidden) {
+        closeJobDrawer();
+      }
+    });
+
+    drawerApplyBtn?.addEventListener("click", () => {
+      if (!selectedJob) return;
+      handleApply(selectedJob);
+    });
+
+    drawerSaveBtn?.addEventListener("click", () => {
+      if (!selectedJob) return;
+      handleToggleSave(selectedJob, drawerSaveBtn);
+    });
+
+    async function loadJobsFromBackend() {
+      const requestId = ++latestRequestId;
+      try {
+        const result = await fetchJobsAPI({
+          category: selectedCategory,
+          q: keywordInput?.value.trim() || "",
+          location: locationInput?.value.trim() || "",
+          modality: modalitySelect?.value || "Todas",
+          job_type: jobTypeSelect?.value || "Todos",
+          sort: sortSelect?.value || "recent",
+        });
+        if (requestId !== latestRequestId) return;
+        allJobs = Array.isArray(result) ? result : [];
+        renderJobsList(allJobs);
+      } catch {
+        if (requestId !== latestRequestId) return;
+        if (jobsCount) {
+          jobsCount.textContent = "Sin conexión al servidor";
+        }
+        if (emptyState) emptyState.hidden = true;
+        if (jobsGrid) {
+          jobsGrid.innerHTML = `
+            <div class="jobs-error-box">
+              <strong>No se pudo conectar con el servidor Django (http://127.0.0.1:8000).</strong>
+              <p>
+                Verifica que el backend esté corriendo con <code>python manage.py runserver</code> y PostgreSQL activo.
+              </p>
+            </div>
+          `;
+        }
+      }
+    }
+
+    function triggerDebouncedLoad() {
+      if (searchDebounce) window.clearTimeout(searchDebounce);
+      searchDebounce = window.setTimeout(loadJobsFromBackend, 250);
+    }
+
+    searchForm?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      loadJobsFromBackend();
+    });
+
+    keywordInput?.addEventListener("input", triggerDebouncedLoad);
+    locationInput?.addEventListener("input", triggerDebouncedLoad);
+    modalitySelect?.addEventListener("change", loadJobsFromBackend);
+    jobTypeSelect?.addEventListener("change", loadJobsFromBackend);
+    sortSelect?.addEventListener("change", () => {
+      renderJobsList(allJobs);
+    });
+
+    categoryPills.forEach((pill) => {
+      pill.addEventListener("click", () => {
+        selectedCategory = pill.dataset.category || "Todas";
+        setActiveCategoryPill(selectedCategory);
+        loadJobsFromBackend();
+      });
+    });
+
+    categoryCards.forEach((card) => {
+      card.addEventListener("click", () => {
+        const cat = card.dataset.filterCategory || "Todas";
+        selectedCategory = cat;
+        setActiveCategoryPill(cat);
+        document.querySelector("#empleos")?.scrollIntoView({ behavior: "smooth" });
+        loadJobsFromBackend();
+      });
+    });
+
+    function resetAllFilters() {
+      selectedCategory = "Todas";
+      if (keywordInput) keywordInput.value = "";
+      if (locationInput) locationInput.value = "";
+      if (modalitySelect) modalitySelect.value = "Todas";
+      if (jobTypeSelect) jobTypeSelect.value = "Todos";
+      if (sortSelect) sortSelect.value = "recent";
+      setActiveCategoryPill("Todas");
+      loadJobsFromBackend();
+    }
+
+    resetSearchBtn?.addEventListener("click", resetAllFilters);
+    emptyResetBtn?.addEventListener("click", resetAllFilters);
+
+    await loadJobsFromBackend();
+
+    // Si viene con ?job=<uuid>, abrir directamente el detalle de esa oferta
+    const urlParams = new URLSearchParams(window.location.search);
+    const targetJobId = urlParams.get("job");
+    if (targetJobId) {
+      const localMatch = allJobs.find((j) => j.id === targetJobId);
+      if (localMatch) {
+        openJobDrawer(localMatch);
+      } else {
+        try {
+          const detail = await fetchJobDetailAPI(targetJobId);
+          if (detail?.id) openJobDrawer(detail);
+        } catch {
+          showToast("La oferta solicitada ya no está disponible.", true);
+        }
+      }
+    }
+  });
+</script>

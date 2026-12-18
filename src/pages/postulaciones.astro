@@ -1,0 +1,514 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import "../styles/global.css";
+import "../styles/home.css";
+import "../styles/onboarding.css";
+---
+
+<Layout title="Mis Postulaciones | SkillMatch">
+  <Header />
+
+  <main class="onboarding" style="padding-top: 32px; padding-bottom: 64px;">
+    <section class="onboarding-container" style="max-width: 880px;">
+      <!-- SIN SESIÓN -->
+      <div id="apps-auth-required" hidden style="text-align: center; padding: 32px 16px;">
+        <div class="step-icon" style="margin: 0 auto 20px;">📋</div>
+        <h1 class="onboarding-title" style="font-size: 1.55rem; margin-bottom: 10px;">
+          Inicia sesión para ver tus postulaciones
+        </h1>
+        <p class="step-description" style="margin: 0 auto 24px;">
+          Tus postulaciones son privadas y están asociadas a tu cuenta de SkillMatch.
+        </p>
+        <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+          <a href="/login" class="next-button" style="text-decoration: none;">Iniciar sesión</a>
+          <a href="/registro" class="back-button" style="text-decoration: none;">Crear cuenta</a>
+        </div>
+      </div>
+
+      <!-- AVISO RECLUTADOR -->
+      <div id="apps-recruiter-view" hidden style="text-align: center; padding: 32px 16px;">
+        <div class="step-icon" style="margin: 0 auto 20px;">🏢</div>
+        <h1 class="onboarding-title" style="font-size: 1.5rem; margin-bottom: 10px;">
+          Cuenta corporativa detectada
+        </h1>
+        <p class="step-description" style="margin: 0 auto 24px;">
+          Esta sección es para candidatos. Gestiona las postulaciones recibidas desde el Panel de Empresas.
+        </p>
+        <a href="/empresas" class="next-button" style="text-decoration: none;">Ir al Panel de Empresas →</a>
+      </div>
+
+      <!-- CONTENIDO PRINCIPAL DE MIS POSTULACIONES -->
+      <div id="apps-content-view" hidden>
+        <div
+          class="surface-header-row"
+          style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; padding-bottom: 20px; margin-bottom: 24px;"
+        >
+          <div>
+            <span class="eyebrow" style="margin-bottom: 6px;">Seguimiento en tiempo real · PostgreSQL</span>
+            <h1 class="onboarding-title" style="font-size: 1.6rem; margin: 0 0 6px;">Mis postulaciones</h1>
+            <p class="onboarding-muted" style="margin: 0; font-size: 0.9rem;">
+              Consulta el estado actualizado de cada vacante a la que te has postulado.
+            </p>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <span id="apps-total-badge" class="results-label">0 postulaciones</span>
+            <a href="/empleos#empleos" class="btn btn-secondary" style="min-height: 38px; font-size: 0.82rem;">
+              Explorar empleos
+            </a>
+          </div>
+        </div>
+
+        <!-- FILTROS POR ESTADO -->
+        <div class="filter-list" id="status-filter-pills" role="tablist" aria-label="Filtrar postulaciones por estado">
+          <button type="button" class="filter-chip selected" role="tab" aria-selected="true" data-status="all">
+            Todas
+          </button>
+          <button type="button" class="filter-chip" role="tab" aria-selected="false" data-status="pending">
+            Postulado
+          </button>
+          <button type="button" class="filter-chip" role="tab" aria-selected="false" data-status="reviewed">
+            En revisión
+          </button>
+          <button type="button" class="filter-chip" role="tab" aria-selected="false" data-status="accepted">
+            Seleccionado
+          </button>
+          <button type="button" class="filter-chip" role="tab" aria-selected="false" data-status="rejected">
+            Rechazado
+          </button>
+          <button type="button" class="filter-chip" role="tab" aria-selected="false" data-status="withdrawn">
+            Anulada
+          </button>
+        </div>
+
+        <div id="applications-error" class="form-error" role="alert" hidden></div>
+        <p id="applications-feedback" class="applications-feedback" role="status" aria-live="polite" hidden></p>
+
+        <div id="applications-list" style="display: grid; gap: 14px;">
+          <p class="onboarding-muted" style="font-size: 0.9rem;">Cargando tus postulaciones...</p>
+        </div>
+
+        <div id="applications-empty" class="empty-state" hidden style="margin-top: 12px;">
+          <div class="empty-icon">📭</div>
+          <h3 id="apps-empty-title">Aún no tienes postulaciones registradas</h3>
+          <p id="apps-empty-desc">
+            Cuando encuentres una oferta acorde a tu perfil, pulsa "Postularme" para hacer seguimiento desde aquí.
+          </p>
+          <a href="/empleos#empleos" class="btn btn-primary" style="text-decoration: none;">
+            Explorar ofertas de empleo
+          </a>
+        </div>
+
+        <dialog id="application-confirm-dialog" class="application-confirm-dialog" aria-labelledby="application-confirm-title">
+          <div class="application-confirm-icon" aria-hidden="true">!</div>
+          <h2 id="application-confirm-title">Confirmar acción</h2>
+          <p id="application-confirm-message"></p>
+          <div class="application-confirm-actions">
+            <button type="button" class="btn btn-secondary" id="application-confirm-cancel">Cancelar</button>
+            <button type="button" class="btn btn-primary" id="application-confirm-accept">Confirmar</button>
+          </div>
+        </dialog>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<script>
+  import {
+    fetchApplicationsAPI,
+    getAccessToken,
+    getUserSession,
+    removeApplicationFromHistoryAPI,
+    withdrawApplicationAPI,
+  } from "../services/api";
+
+  interface ApplicationRecord {
+    id: string;
+    job: string;
+    job_title: string;
+    company: string;
+    job_location: string;
+    job_category: string;
+    job_type: string;
+    job_salary: string;
+    job_is_active: boolean;
+    match_score: number;
+    status: "pending" | "reviewed" | "accepted" | "rejected" | "withdrawn";
+    status_label?: string;
+    applied_at: string;
+  }
+
+  const STATUS_LABELS: Record<string, string> = {
+    pending: "Postulado",
+    reviewed: "En revisión",
+    accepted: "Seleccionado",
+    rejected: "Rechazado",
+    withdrawn: "Anulada",
+  };
+
+  function formatDateTime(iso: string): string {
+    try {
+      const date = new Date(iso);
+      return date.toLocaleString("es-EC", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    } catch {
+      return iso;
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", async () => {
+    const authRequiredView = document.querySelector<HTMLElement>("#apps-auth-required");
+    const recruiterView = document.querySelector<HTMLElement>("#apps-recruiter-view");
+    const contentView = document.querySelector<HTMLElement>("#apps-content-view");
+    const listContainer = document.querySelector<HTMLElement>("#applications-list");
+    const emptyState = document.querySelector<HTMLElement>("#applications-empty");
+    const emptyTitle = document.querySelector<HTMLElement>("#apps-empty-title");
+    const emptyDesc = document.querySelector<HTMLElement>("#apps-empty-desc");
+    const errorBox = document.querySelector<HTMLElement>("#applications-error");
+    const feedbackBox = document.querySelector<HTMLElement>("#applications-feedback");
+    const totalBadge = document.querySelector<HTMLElement>("#apps-total-badge");
+    const filterPills = document.querySelectorAll<HTMLButtonElement>("#status-filter-pills .filter-chip");
+    const confirmDialog = document.querySelector<HTMLDialogElement>("#application-confirm-dialog");
+    const confirmTitle = document.querySelector<HTMLElement>("#application-confirm-title");
+    const confirmMessage = document.querySelector<HTMLElement>("#application-confirm-message");
+    const confirmCancel = document.querySelector<HTMLButtonElement>("#application-confirm-cancel");
+    const confirmAccept = document.querySelector<HTMLButtonElement>("#application-confirm-accept");
+
+    const token = getAccessToken();
+    const user = getUserSession();
+
+    if (!token || !user) {
+      if (authRequiredView) authRequiredView.hidden = false;
+      return;
+    }
+
+    if (user.role === "recruiter") {
+      if (recruiterView) recruiterView.hidden = false;
+      return;
+    }
+
+    if (contentView) contentView.hidden = false;
+
+    let allApplications: ApplicationRecord[] = [];
+    let selectedStatus = "all";
+    let isActionPending = false;
+
+    function closeAllActionMenus(exceptMenu?: HTMLDetailsElement) {
+      document
+        .querySelectorAll<HTMLDetailsElement>(".application-actions-menu[open]")
+        .forEach((menu) => {
+          if (menu !== exceptMenu) {
+            menu.open = false;
+          }
+        });
+    }
+
+    document.addEventListener("click", (event) => {
+      const target = event.target as HTMLElement | null;
+      if (!target?.closest(".application-actions-menu")) {
+        closeAllActionMenus();
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        closeAllActionMenus();
+      }
+    });
+
+    async function syncApplicationsFromServer() {
+      try {
+        allApplications = await fetchApplicationsAPI();
+        updateFilterCounts();
+        renderApplications();
+      } catch {
+        // Mantiene el estado actual si falla la recarga silenciosa.
+      }
+    }
+
+    function updateFilterCounts() {
+      const counts: Record<string, number> = {
+        all: allApplications.length,
+        pending: 0,
+        reviewed: 0,
+        accepted: 0,
+        rejected: 0,
+        withdrawn: 0,
+      };
+      allApplications.forEach((app) => {
+        if (counts[app.status] !== undefined) counts[app.status]++;
+      });
+
+      const baseLabels: Record<string, string> = {
+        all: "Todas",
+        pending: "Postulado",
+        reviewed: "En revisión",
+        accepted: "Seleccionado",
+        rejected: "Rechazado",
+        withdrawn: "Anulada",
+      };
+
+      filterPills.forEach((pill) => {
+        const key = pill.dataset.status || "all";
+        pill.textContent = `${baseLabels[key] || key} (${counts[key] ?? 0})`;
+      });
+    }
+
+    function renderApplications() {
+      if (!listContainer || !emptyState) return;
+      listContainer.replaceChildren();
+
+      const filtered =
+        selectedStatus === "all"
+          ? allApplications
+          : allApplications.filter((a) => a.status === selectedStatus);
+
+      if (totalBadge) {
+        totalBadge.textContent = `${filtered.length} ${filtered.length === 1 ? "postulación" : "postulaciones"}`;
+      }
+
+      if (filtered.length === 0) {
+        if (emptyTitle && emptyDesc) {
+          if (selectedStatus === "all") {
+            emptyTitle.textContent = "Aún no tienes postulaciones registradas";
+            emptyDesc.textContent =
+              'Explora el catálogo de vacantes y pulsa "Postularme" para comenzar tu seguimiento.';
+          } else {
+            emptyTitle.textContent = `No tienes postulaciones en estado "${STATUS_LABELS[selectedStatus] || selectedStatus}"`;
+            emptyDesc.textContent = "Prueba seleccionando otro filtro de estado para ver tus registros.";
+          }
+        }
+        emptyState.hidden = false;
+        return;
+      }
+
+      emptyState.hidden = true;
+
+      filtered.forEach((app) => {
+        const card = document.createElement("article");
+        card.className = "recruiter-app-card application-history-card";
+
+        const left = document.createElement("div");
+        left.style.cssText = "flex: 1; min-width: 240px;";
+
+        const topRow = document.createElement("div");
+        topRow.style.cssText = "display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;";
+
+        const statusPill = document.createElement("span");
+        const safeStatus = STATUS_LABELS[app.status] ? app.status : "pending";
+        statusPill.className = `app-status-pill app-status-pill--${safeStatus}`;
+        statusPill.textContent = app.status_label || STATUS_LABELS[safeStatus];
+
+        const scorePill = document.createElement("span");
+        scorePill.className = "applicant-score-pill";
+        scorePill.style.cssText = "font-size: 0.76rem; padding: 4px 10px;";
+        scorePill.textContent = `${app.match_score ?? 0}% afinidad`;
+
+        topRow.append(statusPill, scorePill);
+
+        const titleEl = document.createElement("h2");
+        titleEl.className = "onboarding-title";
+        titleEl.style.cssText = "font-size: 1.05rem; margin: 0 0 4px;";
+        titleEl.textContent = app.job_title;
+
+        const metaEl = document.createElement("p");
+        metaEl.className = "onboarding-muted";
+        metaEl.style.cssText = "margin: 0; font-size: 0.85rem; line-height: 1.55;";
+        metaEl.textContent = `${app.company} · 📍 ${app.job_location || "No especificada"} · 📅 Postulado el ${formatDateTime(app.applied_at)}`;
+
+        left.append(topRow, titleEl, metaEl);
+
+        const right = document.createElement("div");
+        right.className = "application-card-actions";
+
+        if (app.job_is_active) {
+          const viewLink = document.createElement("a");
+          viewLink.href = `/empleos?job=${encodeURIComponent(app.job)}`;
+          viewLink.className = "btn btn-secondary";
+          viewLink.style.cssText = "min-height: 38px; padding: 0 14px; font-size: 0.82rem; text-decoration: none;";
+          viewLink.textContent = "Ver oferta →";
+          right.appendChild(viewLink);
+        } else {
+          const closedTag = document.createElement("span");
+          closedTag.className = "onboarding-muted";
+          closedTag.style.cssText = "font-size: 0.8rem; font-weight: 600;";
+          closedTag.textContent = "Oferta ya no disponible";
+          right.appendChild(closedTag);
+        }
+
+        const actionsMenu = document.createElement("details");
+        actionsMenu.className = "application-actions-menu";
+        actionsMenu.addEventListener("toggle", () => {
+          if (actionsMenu.open) {
+            closeAllActionMenus(actionsMenu);
+          }
+        });
+        const menuButton = document.createElement("summary");
+        menuButton.className = "application-actions-trigger";
+        menuButton.textContent = "⋮";
+        menuButton.setAttribute("aria-label", `Acciones para ${app.job_title}`);
+        actionsMenu.appendChild(menuButton);
+
+        const menuPanel = document.createElement("div");
+        menuPanel.className = "application-actions-panel";
+        let withdrawButton: HTMLButtonElement | null = null;
+        const hideButton = document.createElement("button");
+        hideButton.type = "button";
+        hideButton.className = "application-action-item is-danger";
+        hideButton.textContent = "Eliminar del historial";
+
+        const setCardActionsDisabled = (disabled: boolean) => {
+          if (withdrawButton) withdrawButton.disabled = disabled;
+          hideButton.disabled = disabled;
+        };
+
+        if (app.status !== "withdrawn") {
+          withdrawButton = document.createElement("button");
+          withdrawButton.type = "button";
+          withdrawButton.className = "application-action-item";
+          withdrawButton.textContent = "Anular postulación";
+          withdrawButton.addEventListener("click", async () => {
+            actionsMenu.open = false;
+            if (isActionPending) return;
+            const confirmed = await confirmApplicationAction(
+              "¿Quieres anular esta postulación?",
+              `Tu candidatura para «${app.job_title}» dejará de estar activa. La empresa recibirá una notificación.`,
+              "Anular postulación",
+              true,
+            );
+            if (!confirmed) return;
+            isActionPending = true;
+            setCardActionsDisabled(true);
+            try {
+              const response = await withdrawApplicationAPI(app.id);
+              app.status = response.application?.status || "withdrawn";
+              app.status_label =
+                response.application?.status_label || STATUS_LABELS[app.status] || "Anulada";
+              updateFilterCounts();
+              renderApplications();
+              showFeedback(response?.message || "Tu postulación fue anulada correctamente.");
+            } catch (err: any) {
+              showFeedback(err?.message || "No se pudo anular la postulación.", true);
+              await syncApplicationsFromServer();
+            } finally {
+              isActionPending = false;
+              setCardActionsDisabled(false);
+            }
+          });
+          menuPanel.appendChild(withdrawButton);
+        }
+
+        hideButton.addEventListener("click", async () => {
+          actionsMenu.open = false;
+          if (isActionPending) return;
+          const confirmed = await confirmApplicationAction(
+            "¿Eliminar del historial?",
+            `«${app.job_title}» dejará de aparecer en tus postulaciones. La empresa conservará el registro de tu candidatura.`,
+            "Eliminar del historial",
+            true,
+          );
+          if (!confirmed) return;
+          isActionPending = true;
+          setCardActionsDisabled(true);
+          try {
+            const response = await removeApplicationFromHistoryAPI(app.id);
+            allApplications = allApplications.filter((application) => application.id !== app.id);
+            updateFilterCounts();
+            renderApplications();
+            showFeedback(response?.message || "La postulación se eliminó de tu historial.");
+          } catch (err: any) {
+            showFeedback(err?.message || "No se pudo eliminar del historial.", true);
+            await syncApplicationsFromServer();
+          } finally {
+            isActionPending = false;
+            setCardActionsDisabled(false);
+          }
+        });
+        if (app.status === "withdrawn") {
+          menuPanel.appendChild(hideButton);
+        }
+        actionsMenu.appendChild(menuPanel);
+        right.appendChild(actionsMenu);
+
+        card.append(left, right);
+        listContainer.appendChild(card);
+      });
+    }
+
+    function showFeedback(message: string, isError = false) {
+      if (errorBox) errorBox.hidden = true;
+      if (!feedbackBox) return;
+      feedbackBox.textContent = message;
+      feedbackBox.classList.toggle("is-error", isError);
+      feedbackBox.hidden = false;
+      feedbackBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function confirmApplicationAction(
+      title: string,
+      message: string,
+      acceptLabel: string,
+      isDanger = false,
+    ): Promise<boolean> {
+      if (!confirmDialog || !confirmTitle || !confirmMessage || !confirmCancel || !confirmAccept) {
+        return Promise.resolve(window.confirm(message));
+      }
+      if (confirmDialog.open) {
+        return Promise.resolve(false);
+      }
+      confirmTitle.textContent = title;
+      confirmMessage.textContent = message;
+      confirmAccept.textContent = acceptLabel;
+      confirmAccept.classList.toggle("is-danger", isDanger);
+
+      return new Promise((resolve) => {
+        const controller = new AbortController();
+        const finish = () => {
+          controller.abort();
+          resolve(confirmDialog.returnValue === "confirm");
+        };
+        const accept = () => confirmDialog.close("confirm");
+        const cancel = () => confirmDialog.close("cancel");
+        confirmDialog.returnValue = "";
+        confirmDialog.addEventListener("close", finish, { once: true });
+        confirmAccept.addEventListener("click", accept, { signal: controller.signal });
+        confirmCancel.addEventListener("click", cancel, { signal: controller.signal });
+        confirmDialog.showModal();
+        confirmCancel.focus();
+      });
+    }
+
+    filterPills.forEach((pill) => {
+      pill.addEventListener("click", () => {
+        selectedStatus = pill.dataset.status || "all";
+        filterPills.forEach((p) => {
+          const active = p === pill;
+          p.classList.toggle("selected", active);
+          p.setAttribute("aria-selected", String(active));
+        });
+        renderApplications();
+      });
+    });
+
+    try {
+      allApplications = await fetchApplicationsAPI();
+      updateFilterCounts();
+      renderApplications();
+    } catch (err: any) {
+      if (listContainer) listContainer.replaceChildren();
+      if (errorBox) {
+        errorBox.textContent = err?.message || "No se pudieron cargar tus postulaciones.";
+        errorBox.hidden = false;
+      }
+    }
+  });
+</script>

@@ -1,0 +1,305 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import "../styles/global.css";
+import "../styles/home.css";
+import "../styles/onboarding.css";
+---
+
+<Layout title="Empleos Guardados | SkillMatch">
+  <Header />
+
+  <main class="onboarding" style="padding-top: 32px; padding-bottom: 64px;">
+    <section class="onboarding-container" style="max-width: 880px;">
+      <!-- SIN SESIÓN -->
+      <div id="saved-auth-required" hidden style="text-align: center; padding: 32px 16px;">
+        <div class="step-icon" style="margin: 0 auto 20px;">🔖</div>
+        <h1 class="onboarding-title" style="font-size: 1.55rem; margin-bottom: 10px;">
+          Inicia sesión para ver tus empleos guardados
+        </h1>
+        <p class="step-description" style="margin: 0 auto 24px;">
+          Guarda tus vacantes favoritas para compararlas y postularte cuando estés listo.
+        </p>
+        <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+          <a href="/login" class="next-button" style="text-decoration: none;">Iniciar sesión</a>
+          <a href="/registro" class="back-button" style="text-decoration: none;">Crear cuenta</a>
+        </div>
+      </div>
+
+      <!-- AVISO RECLUTADOR -->
+      <div id="saved-recruiter-view" hidden style="text-align: center; padding: 32px 16px;">
+        <div class="step-icon" style="margin: 0 auto 20px;">🏢</div>
+        <h1 class="onboarding-title" style="font-size: 1.5rem; margin-bottom: 10px;">
+          Cuenta corporativa detectada
+        </h1>
+        <p class="step-description" style="margin: 0 auto 24px;">
+          Los empleos guardados están disponibles únicamente para cuentas de candidato.
+        </p>
+        <a href="/empresas" class="next-button" style="text-decoration: none;">Ir al Panel de Empresas →</a>
+      </div>
+
+      <!-- CONTENIDO PRINCIPAL DE EMPLEOS GUARDADOS -->
+      <div id="saved-content-view" hidden>
+        <div
+          class="surface-header-row"
+          style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; padding-bottom: 20px; margin-bottom: 24px;"
+        >
+          <div>
+            <span class="eyebrow" style="margin-bottom: 6px;">Lista personal · PostgreSQL</span>
+            <h1 class="onboarding-title" style="font-size: 1.6rem; margin: 0 0 6px;">Empleos guardados</h1>
+            <p class="onboarding-muted" style="margin: 0; font-size: 0.9rem;">
+              Revisa las vacantes que guardaste para más tarde y postúlate cuando lo decidas.
+            </p>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <span id="saved-total-badge" class="results-label">0 guardados</span>
+            <a href="/postulaciones" class="btn btn-secondary" style="min-height: 38px; font-size: 0.82rem;">
+              Mis postulaciones
+            </a>
+          </div>
+        </div>
+
+        <div id="saved-feedback" class="form-success" role="status" hidden style="margin-top: 0; margin-bottom: 16px;"></div>
+        <div id="saved-error" class="form-error" role="alert" hidden style="margin-top: 0; margin-bottom: 16px;"></div>
+
+        <div id="saved-jobs-list" style="display: grid; gap: 14px;">
+          <p class="onboarding-muted" style="font-size: 0.9rem;">Cargando tus empleos guardados...</p>
+        </div>
+
+        <div id="saved-empty" class="empty-state" hidden style="margin-top: 12px;">
+          <div class="empty-icon">🔖</div>
+          <h3>Todavía no tienes empleos guardados</h3>
+          <p>
+            Pulsa el icono de guardar en cualquier oferta del catálogo para revisarla con calma más tarde.
+          </p>
+          <a href="/empleos#empleos" class="btn btn-primary" style="text-decoration: none;">
+            Explorar ofertas de empleo
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<script>
+  import {
+    applyToJobAPI,
+    fetchSavedJobsAPI,
+    getAccessToken,
+    getUserSession,
+    unsaveJobAPI,
+  } from "../services/api";
+
+  interface SavedJobRecord {
+    id: string;
+    saved_at: string;
+    job: {
+      id: string;
+      company: string;
+      initials: string;
+      title: string;
+      category: string;
+      location: string;
+      type: string;
+      salary: string;
+      matchScore: number;
+      hasApplied: boolean;
+      applicationStatus?: string | null;
+      isSaved: boolean;
+    };
+  }
+
+  function formatDate(iso: string): string {
+    try {
+      return new Date(iso).toLocaleDateString("es-EC", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      });
+    } catch {
+      return iso;
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", async () => {
+    const authView = document.querySelector<HTMLElement>("#saved-auth-required");
+    const recruiterView = document.querySelector<HTMLElement>("#saved-recruiter-view");
+    const contentView = document.querySelector<HTMLElement>("#saved-content-view");
+    const listContainer = document.querySelector<HTMLElement>("#saved-jobs-list");
+    const emptyState = document.querySelector<HTMLElement>("#saved-empty");
+    const totalBadge = document.querySelector<HTMLElement>("#saved-total-badge");
+    const feedbackBox = document.querySelector<HTMLElement>("#saved-feedback");
+    const errorBox = document.querySelector<HTMLElement>("#saved-error");
+
+    const token = getAccessToken();
+    const user = getUserSession();
+
+    if (!token || !user) {
+      if (authView) authView.hidden = false;
+      return;
+    }
+
+    if (user.role === "recruiter") {
+      if (recruiterView) recruiterView.hidden = false;
+      return;
+    }
+
+    if (contentView) contentView.hidden = false;
+
+    let savedItems: SavedJobRecord[] = [];
+
+    function showFeedback(msg: string) {
+      if (errorBox) errorBox.hidden = true;
+      if (feedbackBox) {
+        feedbackBox.textContent = msg;
+        feedbackBox.hidden = false;
+      }
+    }
+
+    function showError(msg: string) {
+      if (feedbackBox) feedbackBox.hidden = true;
+      if (errorBox) {
+        errorBox.textContent = msg;
+        errorBox.hidden = false;
+      }
+    }
+
+    function renderSavedJobs() {
+      if (!listContainer || !emptyState) return;
+      listContainer.replaceChildren();
+
+      if (totalBadge) {
+        totalBadge.textContent = `${savedItems.length} ${savedItems.length === 1 ? "guardado" : "guardados"}`;
+      }
+
+      if (savedItems.length === 0) {
+        emptyState.hidden = false;
+        return;
+      }
+
+      emptyState.hidden = true;
+
+      savedItems.forEach((entry) => {
+        const job = entry.job;
+        const card = document.createElement("article");
+        card.className = `recruiter-app-card${job.hasApplied ? " job-card--applied" : ""}`;
+
+        const left = document.createElement("div");
+        left.style.cssText = "flex: 1; min-width: 240px;";
+
+        const badgesRow = document.createElement("div");
+        badgesRow.style.cssText = "display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;";
+
+        const savedTag = document.createElement("span");
+        savedTag.className = "job-type";
+        savedTag.textContent = "Guardado";
+
+        const scorePill = document.createElement("span");
+        scorePill.className = "applicant-score-pill";
+        scorePill.style.cssText = "font-size: 0.76rem; padding: 4px 10px;";
+        scorePill.textContent = `${job.matchScore ?? 0}% afinidad`;
+
+        badgesRow.append(savedTag, scorePill);
+
+        if (job.hasApplied) {
+          const appliedPill = document.createElement("span");
+          const isWithdrawn = job.applicationStatus === "withdrawn";
+          appliedPill.className = `job-applied-badge${isWithdrawn ? " is-withdrawn" : ""}`;
+          appliedPill.textContent = isWithdrawn ? "Anulada" : "Postulado";
+          badgesRow.appendChild(appliedPill);
+        }
+
+        const titleEl = document.createElement("h2");
+        titleEl.className = "onboarding-title";
+        titleEl.style.cssText = "font-size: 1.05rem; margin: 0 0 4px;";
+        titleEl.textContent = job.title;
+
+        const metaEl = document.createElement("p");
+        metaEl.className = "onboarding-muted";
+        metaEl.style.cssText = "margin: 0; font-size: 0.85rem; line-height: 1.55;";
+        metaEl.textContent = `${job.company} · 📍 ${job.location} · 🕒 ${job.type} · Guardado el ${formatDate(entry.saved_at)}`;
+
+        left.append(badgesRow, titleEl, metaEl);
+
+        const actions = document.createElement("div");
+        actions.style.cssText = "display: flex; align-items: center; gap: 8px; flex-wrap: wrap;";
+
+        const viewLink = document.createElement("a");
+        viewLink.href = `/empleos?job=${encodeURIComponent(job.id)}`;
+        viewLink.className = "btn btn-secondary";
+        viewLink.style.cssText = "min-height: 38px; padding: 0 12px; font-size: 0.8rem; text-decoration: none;";
+        viewLink.textContent = "Ver oferta";
+
+        if (job.hasApplied) {
+          const appliedBtn = document.createElement("a");
+          appliedBtn.href = "/postulaciones";
+          appliedBtn.className = "btn btn-secondary";
+          appliedBtn.style.cssText = "min-height: 38px; padding: 0 12px; font-size: 0.8rem; text-decoration: none;";
+          appliedBtn.textContent = "✓ Ver postulación";
+          actions.append(viewLink, appliedBtn);
+        } else {
+          const applyBtn = document.createElement("button");
+          applyBtn.type = "button";
+          applyBtn.className = "btn btn-primary";
+          applyBtn.style.cssText = "min-height: 38px; padding: 0 14px; font-size: 0.8rem;";
+          applyBtn.textContent = "Postularme";
+          applyBtn.addEventListener("click", async () => {
+            applyBtn.disabled = true;
+            applyBtn.textContent = "Postulando...";
+            try {
+              await applyToJobAPI(job.id);
+              job.hasApplied = true;
+              showFeedback(`✓ Te has postulado a "${job.title}".`);
+              renderSavedJobs();
+            } catch (err: any) {
+              if (err?.alreadyApplied) {
+                job.hasApplied = true;
+                renderSavedJobs();
+              } else {
+                applyBtn.disabled = false;
+                applyBtn.textContent = "Postularme";
+                showError(err?.message || "No se pudo completar la postulación.");
+              }
+            }
+          });
+          actions.append(viewLink, applyBtn);
+        }
+
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "btn btn-secondary";
+        removeBtn.style.cssText = "min-height: 38px; padding: 0 12px; font-size: 0.8rem; color: #dc2626;";
+        removeBtn.textContent = "Quitar";
+        removeBtn.addEventListener("click", async () => {
+          removeBtn.disabled = true;
+          try {
+            await unsaveJobAPI(job.id);
+            savedItems = savedItems.filter((item) => item.job.id !== job.id);
+            showFeedback(`Se quitó "${job.title}" de tus empleos guardados.`);
+            renderSavedJobs();
+          } catch (err: any) {
+            removeBtn.disabled = false;
+            showError(err?.message || "No se pudo quitar el empleo guardado.");
+          }
+        });
+
+        actions.appendChild(removeBtn);
+        card.append(left, actions);
+        listContainer.appendChild(card);
+      });
+    }
+
+    try {
+      const result = await fetchSavedJobsAPI();
+      savedItems = Array.isArray(result) ? result : [];
+      renderSavedJobs();
+    } catch (err: any) {
+      if (listContainer) listContainer.replaceChildren();
+      showError(err?.message || "No se pudieron cargar tus empleos guardados.");
+    }
+  });
+</script>

@@ -210,7 +210,7 @@ class CandidateAIChatView(APIView):
                 ),
             )
             response = client.models.generate_content(
-                model=os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip(),
+                model=os.getenv("GEMINI_MODEL", "gemini-4-hydrogen").strip(),
                 contents=prompt,
                 config=types.GenerateContentConfig(
                     system_instruction=system_instruction,
@@ -243,7 +243,7 @@ class CandidateAIChatView(APIView):
             {
                 "answer": answer,
                 "provider": "Google Gemini",
-                "model": os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip(),
+                "model": os.getenv("GEMINI_MODEL", "gemini-4-hydrogen").strip(),
                 "job_ids": [job["id"] for job in context["ofertas_activas_reales_de_skillmatch"]],
             },
             status=status.HTTP_200_OK,

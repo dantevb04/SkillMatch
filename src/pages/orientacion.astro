@@ -89,7 +89,7 @@ import "../styles/orientation.css";
           <header class="chat-header">
             <div class="chat-assistant-avatar" aria-hidden="true"><span>✦</span></div>
             <div class="chat-header-copy">
-              <h2>SkillMatch Orienta <span class="gemini-tag">GEMINI</span></h2>
+              <h2>SkillMatch Orienta <span class="gemini-tag">IA</span></h2>
               <p>Asistente de orientación profesional</p>
             </div>
             <button type="button" id="ai-clear-chat" class="chat-clear-button" aria-label="Limpiar conversación" title="Nueva conversación">
@@ -110,7 +110,7 @@ import "../styles/orientation.css";
 
           <div class="chat-loading" id="ai-loading" hidden>
             <span class="message-avatar" aria-hidden="true">✦</span>
-            <div class="loading-bubble"><span></span><span></span><span></span><small>Gemini está preparando tu orientación…</small></div>
+            <div class="loading-bubble"><span></span><span></span><span></span><small>La IA está preparando tu orientación…</small></div>
           </div>
           <div class="chat-error" id="ai-error" role="alert" hidden></div>
 
@@ -126,7 +126,7 @@ import "../styles/orientation.css";
               </button>
             </div>
           </form>
-          <p class="ai-privacy-note"><span aria-hidden="true">◈</span> Al enviar, compartimos con Google Gemini tu perfil profesional y una selección de ofertas activas para preparar la respuesta. No incluimos tu correo ni guardamos esta conversación en SkillMatch.</p>
+          <p class="ai-privacy-note"><span aria-hidden="true">◈</span> Al enviar, compartimos con Vercel AI Gateway y el proveedor que atienda GPT‑4o mini (OpenAI o Azure) tu perfil profesional y una selección de ofertas activas para preparar la respuesta. No incluimos tu correo ni guardamos esta conversación en SkillMatch.</p>
         </section>
       </div>
 
@@ -187,7 +187,7 @@ import "../styles/orientation.css";
       body.className = "message-body";
       const author = document.createElement("span");
       author.className = "message-author";
-      author.textContent = role === "assistant" ? "SkillMatch Orienta · Gemini" : "Tú";
+      author.textContent = role === "assistant" ? "SkillMatch Orienta · IA" : "Tú";
       const paragraph = document.createElement("p");
       paragraph.textContent = content;
       body.append(author, paragraph);
@@ -227,7 +227,7 @@ import "../styles/orientation.css";
         updateCharacterCount();
       } catch (error: any) {
         if (errorBox) {
-          errorBox.textContent = error?.message || "No se pudo conectar con Gemini. Inténtalo de nuevo.";
+          errorBox.textContent = error?.message || "No se pudo conectar con la IA. Inténtalo de nuevo.";
           errorBox.hidden = false;
         }
       } finally {

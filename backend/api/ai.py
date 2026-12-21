@@ -160,9 +160,15 @@ class CandidateAIChatView(APIView):
             )
 
         data = serializer.validated_data
+        action = data["action"]
+        job_context = (
+            _job_context(request.user)
+            if action in {"chat", "recommendations", "interview"}
+            else []
+        )
         context = {
             "perfil_del_candidato": _profile_context(profile),
-            "ofertas_activas_reales_de_skillmatch": _job_context(request.user),
+            "ofertas_activas_reales_de_skillmatch": job_context,
         }
         history = data.get("history", [])
         transcript = "\n".join(
@@ -194,22 +200,38 @@ class CandidateAIChatView(APIView):
 
         try:
             from google import genai
+            from google.genai import types
 
-            client = genai.Client(api_key=api_key)
+            client = genai.Client(
+                api_key=api_key,
+                http_options=types.HttpOptions(
+                    retry_options=types.HttpRetryOptions(attempts=1),
+                ),
+            )
             interaction = client.interactions.create(
                 model=os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip(),
                 input=prompt,
                 system_instruction=system_instruction,
                 generation_config={"temperature": 0.35, "max_output_tokens": 1000},
                 store=False,
-                timeout=25.0,
+                timeout=15.0,
             )
             answer = (interaction.output_text or "").strip()
             if not answer:
                 raise ValueError("Gemini returned an empty response")
-        except Exception:
-            # Keep API keys, prompts, provider response bodies, and profile details out of logs.
-            logger.warning("Gemini request failed for authenticated account %s", request.user.pk)
+        except Exception as exc:
+            # Log only safe diagnostics; never log keys, prompts, provider bodies, or profile data.
+            response = getattr(exc, "response", None)
+            status_code = getattr(exc, "code", None)
+            if not isinstance(status_code, int):
+                status_code = getattr(response, "status_code", None)
+            if not isinstance(status_code, int):
+                status_code = "unknown"
+            logger.warning(
+                "Gemini request failed (error_type=%s, http_status=%s)",
+                type(exc).__name__,
+                status_code,
+            )
             return Response(
                 {"error": "Gemini no pudo responder ahora. Inténtalo de nuevo en unos minutos."},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,

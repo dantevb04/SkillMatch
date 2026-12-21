@@ -205,18 +205,20 @@ class CandidateAIChatView(APIView):
             client = genai.Client(
                 api_key=api_key,
                 http_options=types.HttpOptions(
+                    timeout=15_000,
                     retry_options=types.HttpRetryOptions(attempts=1),
                 ),
             )
-            interaction = client.interactions.create(
+            response = client.models.generate_content(
                 model=os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip(),
-                input=prompt,
-                system_instruction=system_instruction,
-                generation_config={"temperature": 0.35, "max_output_tokens": 1000},
-                store=False,
-                timeout=15.0,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    system_instruction=system_instruction,
+                    temperature=0.35,
+                    max_output_tokens=1000,
+                ),
             )
-            answer = (interaction.output_text or "").strip()
+            answer = (response.text or "").strip()
             if not answer:
                 raise ValueError("Gemini returned an empty response")
         except Exception as exc:

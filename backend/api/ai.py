@@ -227,13 +227,27 @@ class CandidateAIChatView(APIView):
             # Log only safe diagnostics; never log tokens, prompts, provider bodies, or profile data.
             response = getattr(exc, "response", None)
             status_code = getattr(exc, "code", None)
+            gateway_error_type = "unknown"
             if not isinstance(status_code, int):
                 status_code = getattr(response, "status_code", None)
             if not isinstance(status_code, int):
                 status_code = "unknown"
+            if response is not None:
+                try:
+                    error_payload = response.json().get("error", {})
+                    if isinstance(error_payload, dict):
+                        candidate_error_type = error_payload.get("type") or error_payload.get("code")
+                        if (
+                            isinstance(candidate_error_type, str)
+                            and candidate_error_type.replace("_", "").isalnum()
+                        ):
+                            gateway_error_type = candidate_error_type
+                except (TypeError, ValueError):
+                    pass
             logger.warning(
-                "AI Gateway request failed (error_type=%s, http_status=%s)",
+                "AI Gateway request failed (error_type=%s, gateway_error_type=%s, http_status=%s)",
                 type(exc).__name__,
+                gateway_error_type,
                 status_code,
             )
             return Response(

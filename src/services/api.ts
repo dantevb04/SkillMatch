@@ -1,6 +1,11 @@
-const API_BASE_URL = (
-  import.meta.env.PUBLIC_API_BASE_URL || "http://127.0.0.1:8000/api"
-).replace(/\/+$/, "");
+const DEFAULT_API_BASE_URL = import.meta.env.DEV
+  ? "http://127.0.0.1:8000/api"
+  : "https://skillmatch-backend.vercel.app/api";
+
+const API_BASE_URL = (import.meta.env.PUBLIC_API_BASE_URL || DEFAULT_API_BASE_URL).replace(
+  /\/+$/,
+  "",
+);
 
 export interface AuthTokens {
   access: string;

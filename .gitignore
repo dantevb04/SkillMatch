@@ -19,6 +19,7 @@ pnpm-debug.log*
 **/.env
 **/.env.*
 !**/.env.example
+**/.vercel/
 
 # Python environments and generated files
 **/.venv/
@@ -35,3 +36,4 @@ pnpm-debug.log*
 _backups/
 *.lnk
 backend/venv/
+backend/skillmatch_backup.dump

@@ -47,3 +47,15 @@ Para detener o consultar el servidor de Astro, ejecuta `npx astro dev stop`, `np
 Con el entorno virtual activo, desde `backend`, ejecuta `python manage.py check` y `python manage.py test`. Django y la base PostgreSQL deben estar disponibles antes de probar los endpoints.
 
 Las pruebas de Django usan una base de datos de prueba separada. No apuntes `TEST` a una base de datos con información que quieras conservar.
+
+## Despliegue
+
+El frontend Astro se despliega desde la raíz del repositorio en Vercel. El backend Django se despliega como un segundo proyecto Vercel, usando `backend` como directorio raíz. Vercel detecta Django desde `manage.py` y sirve los estáticos al definir `STATIC_ROOT`.
+
+1. Crea una base PostgreSQL administrada con Neon desde **Storage** en Vercel y conéctala al proyecto backend. Si quieres evitar cargos, selecciona el plan gratuito. La integración agrega `DATABASE_URL` (pooler) y `DATABASE_URL_UNPOOLED` (migraciones) como variables protegidas.
+2. En el proyecto backend, define `SECRET_KEY` como valor secreto aleatorio, `DEBUG=False`, `FRONTEND_URL=https://skill-match-beta-three.vercel.app`, `CORS_ALLOWED_ORIGINS` y `CSRF_TRUSTED_ORIGINS` con ese mismo origen, además de `SECURE_SSL_REDIRECT=True`, `SECURE_HSTS_SECONDS=31536000`, `SESSION_COOKIE_SECURE=True` y `CSRF_COOKIE_SECURE=True`. `ALLOWED_HOSTS` incorpora los dominios de Vercel automáticamente.
+3. Añade `GEMINI_API_KEY` solo al proyecto backend como variable secreta. No la añadas al proyecto Astro. `GEMINI_MODEL` y `GEMINI_REQUESTS_PER_HOUR` pueden conservar sus valores predeterminados.
+4. El comando de `pyproject.toml` ejecuta las migraciones contra la URL directa de Neon. La API usa la URL agrupada y desactiva los cursores del lado del servidor para PgBouncer.
+5. Cuando el backend tenga un dominio `*.vercel.app`, configura `PUBLIC_API_BASE_URL=https://<dominio-backend>/api` en el proyecto Astro y redepliega el frontend.
+
+No uses una base gratuita de Render para conservar datos a largo plazo: sus bases gratuitas caducan a los 30 días. Neon ofrece un plan sin costo con límites de uso propios.

@@ -1,0 +1,14 @@
+---
+import { renderLucideSvg, type LucideIconName } from "../scripts/icons";
+
+interface Props {
+  name: LucideIconName;
+  size?: number;
+  class?: string;
+}
+
+const { name, size = 18, class: className = "" } = Astro.props;
+const html = renderLucideSvg(name, size, className);
+---
+
+<Fragment set:html={html} />

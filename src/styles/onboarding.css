@@ -829,7 +829,7 @@ html.dark .login-form-panel {
 }
 
 .onboarding-title {
-  font-family: "Manrope", sans-serif;
+  font-family: var(--font-main);
   color: #312e81;
 }
 

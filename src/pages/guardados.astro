@@ -2,6 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
+import LucideIcon from "../components/LucideIcon.astro";
 import "../styles/global.css";
 import "../styles/home.css";
 import "../styles/onboarding.css";
@@ -14,7 +15,7 @@ import "../styles/onboarding.css";
     <section class="onboarding-container" style="max-width: 880px;">
       <!-- SIN SESIÓN -->
       <div id="saved-auth-required" hidden style="text-align: center; padding: 32px 16px;">
-        <div class="step-icon" style="margin: 0 auto 20px;">🔖</div>
+        <div class="step-icon" style="margin: 0 auto 20px;"><LucideIcon name="bookmark" size={22} /></div>
         <h1 class="onboarding-title" style="font-size: 1.55rem; margin-bottom: 10px;">
           Inicia sesión para ver tus empleos guardados
         </h1>
@@ -29,14 +30,14 @@ import "../styles/onboarding.css";
 
       <!-- AVISO RECLUTADOR -->
       <div id="saved-recruiter-view" hidden style="text-align: center; padding: 32px 16px;">
-        <div class="step-icon" style="margin: 0 auto 20px;">🏢</div>
+        <div class="step-icon" style="margin: 0 auto 20px;"><LucideIcon name="building" size={22} /></div>
         <h1 class="onboarding-title" style="font-size: 1.5rem; margin-bottom: 10px;">
           Cuenta corporativa detectada
         </h1>
         <p class="step-description" style="margin: 0 auto 24px;">
           Los empleos guardados están disponibles únicamente para cuentas de candidato.
         </p>
-        <a href="/empresas" class="next-button" style="text-decoration: none;">Ir al Panel de Empresas →</a>
+        <a href="/empresas" class="next-button" style="text-decoration: none;"><span>Ir al Panel de Empresas</span><LucideIcon name="arrow-right" size={16} /></a>
       </div>
 
       <!-- CONTENIDO PRINCIPAL DE EMPLEOS GUARDADOS -->
@@ -69,7 +70,7 @@ import "../styles/onboarding.css";
         </div>
 
         <div id="saved-empty" class="empty-state" hidden style="margin-top: 12px;">
-          <div class="empty-icon">🔖</div>
+          <div class="empty-icon"><LucideIcon name="bookmark" size={28} /></div>
           <h3>Todavía no tienes empleos guardados</h3>
           <p>
             Pulsa el icono de guardar en cualquier oferta del catálogo para revisarla con calma más tarde.
@@ -221,7 +222,7 @@ import "../styles/onboarding.css";
         const metaEl = document.createElement("p");
         metaEl.className = "onboarding-muted";
         metaEl.style.cssText = "margin: 0; font-size: 0.85rem; line-height: 1.55;";
-        metaEl.textContent = `${job.company} · 📍 ${job.location} · 🕒 ${job.type} · Guardado el ${formatDate(entry.saved_at)}`;
+        metaEl.textContent = `${job.company} · ${job.location} · ${job.type} · Guardado el ${formatDate(entry.saved_at)}`;
 
         left.append(badgesRow, titleEl, metaEl);
 

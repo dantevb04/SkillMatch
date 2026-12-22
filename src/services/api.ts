@@ -148,37 +148,49 @@ function getAuthHeaders(): Record<string, string> {
   return headers;
 }
 
+let inFlightRefresh: Promise<string | null> | null = null;
+let cachedCatalogs: any = null;
+let inFlightCatalogs: Promise<any> | null = null;
+
 async function refreshAccessTokenAPI(): Promise<string | null> {
   if (typeof window === "undefined") return null;
+  if (inFlightRefresh) return inFlightRefresh;
+
   const refresh = localStorage.getItem("skillmatch-refresh-token");
   if (!refresh || isTokenExpired(refresh)) {
     clearAuthSession();
     return null;
   }
 
-  try {
-    const response = await fetch(`${API_BASE_URL}/auth/refresh/`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ refresh }),
-    });
-    if (!response.ok) {
-      clearAuthSession();
+  inFlightRefresh = (async () => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/refresh/`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh }),
+      });
+      if (!response.ok) {
+        clearAuthSession();
+        return null;
+      }
+      const data = await parseJsonSafe(response);
+      if (!data?.access) {
+        clearAuthSession();
+        return null;
+      }
+      localStorage.setItem("skillmatch-access-token", data.access);
+      if (data.refresh) {
+        localStorage.setItem("skillmatch-refresh-token", data.refresh);
+      }
+      return data.access;
+    } catch {
       return null;
+    } finally {
+      inFlightRefresh = null;
     }
-    const data = await parseJsonSafe(response);
-    if (!data?.access) {
-      clearAuthSession();
-      return null;
-    }
-    localStorage.setItem("skillmatch-access-token", data.access);
-    if (data.refresh) {
-      localStorage.setItem("skillmatch-refresh-token", data.refresh);
-    }
-    return data.access;
-  } catch {
-    return null;
-  }
+  })();
+
+  return inFlightRefresh;
 }
 
 async function authorizedFetch(url: string, init: RequestInit = {}): Promise<Response> {
@@ -221,14 +233,27 @@ async function authorizedFetch(url: string, init: RequestInit = {}): Promise<Res
 // ==========================================
 
 export async function fetchCatalogsAPI() {
-  const response = await fetch(`${API_BASE_URL}/catalogs/`, {
-    method: "GET",
-    headers: { "Content-Type": "application/json" },
-  });
-  if (!response.ok) {
-    throw new Error("No se pudieron cargar los catálogos del servidor");
-  }
-  return await parseJsonSafe(response);
+  if (cachedCatalogs) return cachedCatalogs;
+  if (inFlightCatalogs) return inFlightCatalogs;
+
+  inFlightCatalogs = (async () => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/catalogs/`, {
+        method: "GET",
+        headers: { "Content-Type": "application/json" },
+      });
+      if (!response.ok) {
+        throw new Error("No se pudieron cargar los catálogos del servidor");
+      }
+      const data = await parseJsonSafe(response);
+      cachedCatalogs = data;
+      return data;
+    } finally {
+      inFlightCatalogs = null;
+    }
+  })();
+
+  return inFlightCatalogs;
 }
 
 // ==========================================

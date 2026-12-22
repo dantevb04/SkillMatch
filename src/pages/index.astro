@@ -1,5 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import LucideIcon from "../components/LucideIcon.astro";
 import "../styles/global.css";
 import "../styles/onboarding.css";
 ---
@@ -25,7 +26,7 @@ import "../styles/onboarding.css";
           </span>
 
           <h1
-            style="font-family: 'Manrope', sans-serif; font-size: clamp(1.85rem, 3vw, 2.35rem); font-weight: 800; line-height: 1.15; letter-spacing: -1px; margin: 20px 0 14px; color: #fff;"
+            style="font-family: var(--font-main); font-size: clamp(1.85rem, 3vw, 2.35rem); font-weight: 800; line-height: 1.15; letter-spacing: -1px; margin: 20px 0 14px; color: #fff;"
           >
             Conecta tus habilidades con oportunidades reales.
           </h1>
@@ -37,7 +38,7 @@ import "../styles/onboarding.css";
 
         <div style="display: flex; flex-direction: column; gap: 14px;">
           <div style="display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.1); padding: 12px 14px; border-radius: 12px;">
-            <span style="width: 32px; height: 32px; border-radius: 9px; background: rgba(255,255,255,0.18); display: grid; place-items: center; font-weight: 800; flex-shrink: 0;">⚡</span>
+            <span style="width: 32px; height: 32px; border-radius: 9px; background: rgba(255,255,255,0.18); display: grid; place-items: center; font-weight: 800; flex-shrink: 0;"><LucideIcon name="zap" size={16} /></span>
             <div style="font-size: 0.82rem; line-height: 1.45;">
               <strong style="display: block; color: #fff;">Emparejamiento por afinidad</strong>
               <span style="color: #ddd6fe;">Ordena vacantes según tu compatibilidad real.</span>
@@ -45,11 +46,12 @@ import "../styles/onboarding.css";
           </div>
 
           <div style="display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.1); padding: 12px 14px; border-radius: 12px;">
-            <span style="width: 32px; height: 32px; border-radius: 9px; background: rgba(255,255,255,0.18); display: grid; place-items: center; font-weight: 800; flex-shrink: 0;">🏢</span>
+            <span style="width: 32px; height: 32px; border-radius: 9px; background: rgba(255,255,255,0.18); display: grid; place-items: center; font-weight: 800; flex-shrink: 0;"><LucideIcon name="building" size={16} /></span>
             <div style="font-size: 0.82rem; line-height: 1.45;">
               <strong style="display: block; color: #fff;">¿Representas a una empresa?</strong>
-              <a href="/empresas" style="color: #fde68a; font-weight: 700; text-decoration: underline;">
-                Ir al Portal de Empresas →
+              <a href="/empresas" style="color: #fde68a; font-weight: 700; text-decoration: underline; display: inline-flex; align-items: center; gap: 4px;">
+                <span>Ir al Portal de Empresas</span>
+                <LucideIcon name="arrow-right" size={14} />
               </a>
             </div>
           </div>
@@ -59,7 +61,7 @@ import "../styles/onboarding.css";
       <!-- Panel derecho: Formulario de Inicio de Sesión -->
       <div class="login-form-panel">
         <form id="home-login-form" novalidate>
-          <div class="step-icon" style="margin-bottom: 16px;">🔐</div>
+          <div class="step-icon" style="margin-bottom: 16px;"><LucideIcon name="lock" size={22} /></div>
           <h2 class="onboarding-title" style="font-size: 1.55rem; margin: 0 0 6px;">
             Iniciar sesión
           </h2>
@@ -97,15 +99,17 @@ import "../styles/onboarding.css";
             class="next-button"
             style="width: 100%; justify-content: center; margin-bottom: 18px;"
           >
-            Entrar a SkillMatch →
+            <span>Entrar a SkillMatch</span>
+            <LucideIcon name="arrow-right" size={16} />
           </button>
 
           <div class="auth-divider">
             <p style="margin: 0 0 12px;">
               ¿Aún no tienes una cuenta en SkillMatch?
             </p>
-            <a href="/registro" class="login-secondary-cta">
-              Crear mi perfil gratis ↗
+            <a href="/registro" class="login-secondary-cta" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
+              <span>Crear mi perfil gratis</span>
+              <LucideIcon name="arrow-up-right" size={15} />
             </a>
           </div>
         </form>

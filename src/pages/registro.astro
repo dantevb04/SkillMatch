@@ -1,5 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import LucideIcon from "../components/LucideIcon.astro";
 import "../styles/global.css";
 import "../styles/onboarding.css";
 ---
@@ -29,7 +30,7 @@ import "../styles/onboarding.css";
       <form id="onboarding-form" novalidate>
         <!-- PASO 1 -->
         <div class="step active" data-step="1">
-          <div class="step-icon">👋</div>
+          <div class="step-icon"><LucideIcon name="user" size={22} /></div>
           <h1>Crea tu cuenta y perfil profesional</h1>
           <p class="step-description">
             Esta información permitirá mostrarte oportunidades acordes a tu ubicación y crear tus credenciales de acceso.
@@ -83,7 +84,7 @@ import "../styles/onboarding.css";
 
         <!-- PASO 2 -->
         <div class="step" data-step="2">
-          <div class="step-icon">💼</div>
+          <div class="step-icon"><LucideIcon name="briefcase" size={22} /></div>
           <h1>Tu experiencia y formación</h1>
           <p class="step-description">
             Indica tu nivel de experiencia, titulación académica y cargo profesional para calcular tu compatibilidad.
@@ -141,7 +142,7 @@ import "../styles/onboarding.css";
 
         <!-- PASO 3 -->
         <div class="step" data-step="3">
-          <div class="step-icon">🎯</div>
+          <div class="step-icon"><LucideIcon name="target" size={22} /></div>
           <h1>¿Buscas empleo actualmente?</h1>
           <p class="step-description">
             Ajusta tus recomendaciones según tu disponibilidad.
@@ -176,7 +177,7 @@ import "../styles/onboarding.css";
 
         <!-- PASO 4 -->
         <div class="step" data-step="4">
-          <div class="step-icon">🔍</div>
+          <div class="step-icon"><LucideIcon name="search" size={22} /></div>
           <h1>Preferencias laborales y habilidades</h1>
           <p class="step-description">
             Elige opciones predefinidas del sistema. Puedes seleccionar múltiples elementos sin duplicados y quitarlos en cualquier momento.
@@ -247,7 +248,7 @@ import "../styles/onboarding.css";
 
         <!-- PASO 5 -->
         <div class="step" data-step="5">
-          <div class="step-icon">📸</div>
+          <div class="step-icon"><LucideIcon name="camera" size={22} /></div>
           <h1>Imagen de perfil</h1>
           <p class="step-description">
             Añade una fotografía profesional para mejorar la visibilidad de tu perfil.
@@ -280,7 +281,7 @@ import "../styles/onboarding.css";
 
         <!-- PASO 6 -->
         <div class="step final-step" data-step="6">
-          <div class="success-badge">✓</div>
+          <div class="success-badge"><LucideIcon name="check" size={28} /></div>
           <h1>Perfil creado con éxito</h1>
           <p class="step-description">
             Tu cuenta y perfil profesional ya están guardados en la base de datos de SkillMatch.

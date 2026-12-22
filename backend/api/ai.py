@@ -1,9 +1,9 @@
 import json
 import logging
+import os
 
 import httpx
 
-from django.conf import settings
 from rest_framework import serializers, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -20,8 +20,9 @@ MAX_MESSAGE_LENGTH = 2000
 MAX_HISTORY_MESSAGES = 12
 MAX_HISTORY_LENGTH = 8000
 MAX_JOBS_IN_CONTEXT = 20
-AI_GATEWAY_URL = "https://ai-gateway.vercel.sh/v1/chat/completions"
-AI_MODEL = "openai/gpt-4o-mini"
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
+FALLBACK_GEMINI_MODELS = ("gemini-3-flash-preview", "gemini-flash-latest")
+GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 
 ACTION_GUIDANCE = {
     "chat": "Responde la consulta de orientación profesional del usuario.",
@@ -147,11 +148,11 @@ class CandidateAIChatView(APIView):
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-        gateway_token = request.headers.get("x-vercel-oidc-token", "").strip()
-        if not gateway_token:
-            logger.warning("AI Gateway OIDC token unavailable")
+        api_key = os.getenv("GEMINI_API_KEY", "").strip()
+        if not api_key:
+            logger.warning("GEMINI_API_KEY unavailable")
             return Response(
-                {"error": "La IA no está disponible en este entorno."},
+                {"error": "La IA no está configurada. Define GEMINI_API_KEY en el servidor."},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
 
@@ -202,31 +203,55 @@ class CandidateAIChatView(APIView):
             "no solicites datos sensibles que no hagan falta."
         )
 
-        try:
-            gateway_response = httpx.post(
-                AI_GATEWAY_URL,
-                headers={"Authorization": f"Bearer {gateway_token}"},
-                json={
-                    "model": AI_MODEL,
-                    "messages": [
-                        {"role": "system", "content": system_instruction},
-                        {"role": "user", "content": prompt},
-                    ],
-                    "temperature": 0.35,
-                    "max_tokens": 1000,
-                },
-                timeout=15.0,
-            )
-            gateway_response.raise_for_status()
-            choices = gateway_response.json().get("choices") or []
-            message = choices[0].get("message", {}) if choices else {}
-            answer = (message.get("content") or "").strip()
-            if not answer:
-                raise ValueError("AI Gateway returned an empty response")
-        except Exception as exc:
-            # Log only safe diagnostics; never log tokens, prompts, provider bodies, or profile data.
-            response = getattr(exc, "response", None)
-            status_code = getattr(exc, "code", None)
+        configured_model = os.getenv("GEMINI_MODEL", DEFAULT_GEMINI_MODEL).strip() or DEFAULT_GEMINI_MODEL
+        candidate_models = [configured_model]
+        for fallback_model in FALLBACK_GEMINI_MODELS:
+            if fallback_model not in candidate_models:
+                candidate_models.append(fallback_model)
+        # Keep total request latency bounded while still having a reliable fallback.
+        candidate_models = candidate_models[:2]
+
+        answer = ""
+        used_model = configured_model
+        last_exc: Exception | None = None
+
+        for model_name in candidate_models:
+            try:
+                gemini_response = httpx.post(
+                    f"{GEMINI_API_BASE}/{model_name}:generateContent",
+                    headers={"x-goog-api-key": api_key},
+                    json={
+                        "system_instruction": {"parts": [{"text": system_instruction}]},
+                        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+                        "generationConfig": {
+                            "temperature": 0.35,
+                            "maxOutputTokens": 1000,
+                        },
+                    },
+                    timeout=12.0,
+                )
+                gemini_response.raise_for_status()
+                candidates = gemini_response.json().get("candidates") or []
+                parts = candidates[0].get("content", {}).get("parts", []) if candidates else []
+                answer = "".join(
+                    part.get("text", "") for part in parts if isinstance(part, dict)
+                ).strip()
+                if not answer:
+                    raise ValueError("Gemini returned an empty response")
+                used_model = model_name
+                break
+            except Exception as exc:
+                last_exc = exc
+                response = getattr(exc, "response", None)
+                status_code = getattr(response, "status_code", None)
+                # Retry on transient capacity/model-availability errors; fail fast on auth/bad-request.
+                if status_code in {400, 401, 403}:
+                    break
+
+        if not answer:
+            # Log only safe diagnostics; never log keys, prompts, provider bodies, or profile data.
+            response = getattr(last_exc, "response", None)
+            status_code = getattr(last_exc, "code", None)
             gateway_error_type = "unknown"
             if not isinstance(status_code, int):
                 status_code = getattr(response, "status_code", None)
@@ -236,7 +261,7 @@ class CandidateAIChatView(APIView):
                 try:
                     error_payload = response.json().get("error", {})
                     if isinstance(error_payload, dict):
-                        candidate_error_type = error_payload.get("type") or error_payload.get("code")
+                        candidate_error_type = error_payload.get("status") or error_payload.get("code")
                         if (
                             isinstance(candidate_error_type, str)
                             and candidate_error_type.replace("_", "").isalnum()
@@ -245,8 +270,8 @@ class CandidateAIChatView(APIView):
                 except (TypeError, ValueError):
                     pass
             logger.warning(
-                "AI Gateway request failed (error_type=%s, gateway_error_type=%s, http_status=%s)",
-                type(exc).__name__,
+                "Gemini request failed (error_type=%s, provider_status=%s, http_status=%s)",
+                type(last_exc).__name__ if last_exc else "UnknownError",
                 gateway_error_type,
                 status_code,
             )
@@ -258,8 +283,8 @@ class CandidateAIChatView(APIView):
         return Response(
             {
                 "answer": answer,
-                "provider": "Vercel AI Gateway",
-                "model": AI_MODEL,
+                "provider": "Google Gemini",
+                "model": used_model,
                 "job_ids": [job["id"] for job in context["ofertas_activas_reales_de_skillmatch"]],
             },
             status=status.HTTP_200_OK,

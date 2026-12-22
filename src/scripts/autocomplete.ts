@@ -1,4 +1,5 @@
 import { normalizeText } from "./catalogs";
+import { createLucideSpan } from "./icons";
 
 export interface ComboboxOption {
   value: string;
@@ -40,13 +41,13 @@ function buildDropdownDOM(input: HTMLInputElement) {
   chevronBtn.type = "button";
   chevronBtn.className = "autocomplete-chevron";
   chevronBtn.setAttribute("aria-label", "Mostrar opciones disponibles");
-  chevronBtn.textContent = "▾";
+  chevronBtn.appendChild(createLucideSpan("chevron-down", 15));
 
   const clearBtn = document.createElement("button");
   clearBtn.type = "button";
   clearBtn.className = "autocomplete-clear";
   clearBtn.setAttribute("aria-label", "Limpiar selección");
-  clearBtn.textContent = "×";
+  clearBtn.appendChild(createLucideSpan("x", 14));
   clearBtn.hidden = true;
 
   const dropdown = document.createElement("div");
@@ -120,7 +121,10 @@ export function createStrictSingleCombobox(config: {
 
     if (selectedValue) {
       statusLine.className = "autocomplete-status is-valid";
-      statusLine.textContent = `✓ Opción válida seleccionada: ${selectedValue}`;
+      statusLine.replaceChildren(
+        createLucideSpan("check", 13),
+        document.createTextNode(` Opción válida seleccionada: ${selectedValue}`),
+      );
     } else if (hasText) {
       statusLine.className = "autocomplete-status is-warning";
       statusLine.textContent = "Selecciona una opción válida de la lista desplegable.";
@@ -134,7 +138,7 @@ export function createStrictSingleCombobox(config: {
     dropdown.hidden = true;
     highlightedIndex = -1;
     input!.setAttribute("aria-expanded", "false");
-    chevronBtn.textContent = "▾";
+    chevronBtn.style.transform = "translateY(-50%)";
   }
 
   function commitSelection(opt: ComboboxOption) {
@@ -170,7 +174,10 @@ export function createStrictSingleCombobox(config: {
 
         const mainSpan = document.createElement("span");
         mainSpan.className = "autocomplete-option-main";
-        mainSpan.textContent = opt.label || opt.value;
+        if (selectedValue && normalizeText(selectedValue) === normalizeText(opt.value)) {
+          mainSpan.appendChild(createLucideSpan("check", 14));
+        }
+        mainSpan.appendChild(document.createTextNode(opt.label || opt.value));
         itemBtn.appendChild(mainSpan);
 
         if (opt.meta) {
@@ -191,7 +198,7 @@ export function createStrictSingleCombobox(config: {
 
     dropdown.hidden = false;
     input!.setAttribute("aria-expanded", "true");
-    chevronBtn.textContent = "▴";
+    chevronBtn.style.transform = "translateY(-50%) rotate(180deg)";
   }
 
   function highlightItem(newIndex: number) {
@@ -335,7 +342,7 @@ export function createStrictMultiCombobox(config: {
     dropdown.hidden = true;
     highlightedIndex = -1;
     input!.setAttribute("aria-expanded", "false");
-    chevronBtn.textContent = "▾";
+    chevronBtn.style.transform = "translateY(-50%)";
   }
 
   function renderTags() {
@@ -429,7 +436,7 @@ export function createStrictMultiCombobox(config: {
 
     dropdown.hidden = false;
     input!.setAttribute("aria-expanded", "true");
-    chevronBtn.textContent = "▴";
+    chevronBtn.style.transform = "translateY(-50%) rotate(180deg)";
   }
 
   function highlightItem(newIndex: number) {

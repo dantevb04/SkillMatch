@@ -1,5 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import LucideIcon from "../components/LucideIcon.astro";
 import "../styles/global.css";
 import "../styles/onboarding.css";
 ---
@@ -16,7 +17,7 @@ import "../styles/onboarding.css";
 
     <section class="onboarding-container" style="max-width: 480px;">
       <form id="login-form" novalidate>
-        <div class="step-icon" style="margin-bottom: 20px;">🔐</div>
+        <div class="step-icon" style="margin-bottom: 20px;"><LucideIcon name="lock" size={22} /></div>
         <h1 class="onboarding-title" style="font-size: 1.65rem; margin-bottom: 8px;">Bienvenido de nuevo</h1>
         <p class="step-description" style="margin-bottom: 26px;">
           Ingresa tus credenciales para acceder a tu perfil, tus postulaciones y tus recomendaciones personalizadas.

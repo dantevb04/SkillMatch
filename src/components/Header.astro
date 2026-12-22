@@ -109,6 +109,7 @@
 </header>
 
 <script>
+  import { renderLucideSvg } from "../scripts/icons";
   import {
     getAccessToken,
     getUserSession,
@@ -148,7 +149,7 @@
 
     const updateThemeIcon = (isDark: boolean) => {
       if (themeIcon) {
-        themeIcon.textContent = isDark ? "☀️" : "🌙";
+        themeIcon.innerHTML = renderLucideSvg(isDark ? "sun" : "moon", 18);
       }
     };
 
@@ -266,7 +267,7 @@
 
       if (user.role === "recruiter") {
         profileBtn.href = "/empresas";
-        profileBtn.textContent = "🏢 Panel Empresa";
+        profileBtn.innerHTML = `${renderLucideSvg("building", 16)} <span>Panel Empresa</span>`;
       } else {
         if (navApplicationsLink) navApplicationsLink.hidden = false;
         if (navAILink) navAILink.hidden = false;
@@ -278,10 +279,15 @@
           const parsed = rawProfile ? JSON.parse(rawProfile) : null;
           const firstName = parsed?.fullName ? parsed.fullName.trim().split(" ")[0] : "Mi Perfil";
           profileBtn.href = "/perfil";
-          profileBtn.textContent = `👤 ${firstName}`;
+          profileBtn.replaceChildren();
+          const iconWrap = document.createElement("span");
+          iconWrap.innerHTML = renderLucideSvg("user", 16);
+          const nameSpan = document.createElement("span");
+          nameSpan.textContent = firstName;
+          profileBtn.append(iconWrap.firstElementChild || iconWrap, nameSpan);
         } catch {
           profileBtn.href = "/perfil";
-          profileBtn.textContent = "👤 Mi Perfil";
+          profileBtn.innerHTML = `${renderLucideSvg("user", 16)} <span>Mi Perfil</span>`;
         }
       }
     } else if (brandLink) {

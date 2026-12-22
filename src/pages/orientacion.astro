@@ -2,6 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
+import LucideIcon from "../components/LucideIcon.astro";
 import "../styles/global.css";
 import "../styles/home.css";
 import "../styles/onboarding.css";
@@ -15,21 +16,21 @@ import "../styles/orientation.css";
     <div class="container orientation-container">
       <section class="orientation-hero">
         <div class="orientation-hero-copy">
-          <span class="orientation-eyebrow"><span aria-hidden="true">✦</span> SKILLMATCH ORIENTA</span>
+          <span class="orientation-eyebrow"><span aria-hidden="true"><LucideIcon name="sparkles" size={14} /></span> SKILLMATCH ORIENTA</span>
           <h1>Tu próximo paso profesional, con más claridad.</h1>
           <p>Conversa sobre vacantes, habilidades, currículum y entrevistas con una IA que toma en cuenta tu perfil de SkillMatch.</p>
         </div>
         <div class="orientation-hero-orbit" aria-hidden="true">
           <span class="orbit orbit-one"></span>
           <span class="orbit orbit-two"></span>
-          <span class="orbit-center">✦</span>
-          <span class="orbit-spark orbit-spark-one">✧</span>
-          <span class="orbit-spark orbit-spark-two">✦</span>
+          <span class="orbit-center"><LucideIcon name="sparkles" size={26} /></span>
+          <span class="orbit-spark orbit-spark-one"><LucideIcon name="sparkles" size={16} /></span>
+          <span class="orbit-spark orbit-spark-two"><LucideIcon name="compass" size={14} /></span>
         </div>
       </section>
 
       <section class="orientation-auth-card" id="ai-auth-required" hidden>
-        <div class="orientation-auth-icon" aria-hidden="true">✦</div>
+        <div class="orientation-auth-icon" aria-hidden="true"><LucideIcon name="sparkles" size={26} /></div>
         <h2>Inicia sesión para recibir orientación personalizada</h2>
         <p>La IA analiza solo la información de tu propio perfil y las ofertas activas de SkillMatch.</p>
         <div class="orientation-auth-actions">
@@ -39,7 +40,7 @@ import "../styles/orientation.css";
       </section>
 
       <section class="orientation-auth-card" id="ai-recruiter-view" hidden>
-        <div class="orientation-auth-icon" aria-hidden="true">🏢</div>
+        <div class="orientation-auth-icon" aria-hidden="true"><LucideIcon name="building" size={26} /></div>
         <h2>Esta orientación es para candidatos</h2>
         <p>Explora vacantes o administra tus ofertas desde el panel de empresas.</p>
         <a href="/empresas" class="btn btn-primary">Ir al panel de empresas</a>
@@ -48,7 +49,7 @@ import "../styles/orientation.css";
       <div class="orientation-workspace" id="ai-workspace" hidden>
         <aside class="orientation-guide" aria-label="Herramientas de orientación">
           <div class="guide-heading">
-            <span class="guide-icon" aria-hidden="true">✦</span>
+            <span class="guide-icon" aria-hidden="true"><LucideIcon name="sparkles" size={18} /></span>
             <div>
               <span class="eyebrow">TU GUÍA LABORAL</span>
               <h2>¿Qué quieres trabajar?</h2>
@@ -58,49 +59,49 @@ import "../styles/orientation.css";
 
           <div class="orientation-prompts" aria-label="Consultas sugeridas">
             <button type="button" class="orientation-prompt" data-action="recommendations" data-prompt="Analiza mi perfil y recomiéndame las ofertas activas de SkillMatch que mejor encajen conmigo. Explica también qué habilidades debería reforzar.">
-              <span class="prompt-icon prompt-jobs" aria-hidden="true">↗</span>
+              <span class="prompt-icon prompt-jobs" aria-hidden="true"><LucideIcon name="arrow-up-right" size={16} /></span>
               <span><strong>Encontrar oportunidades</strong><small>Vacantes y compatibilidad</small></span>
-              <span class="prompt-arrow" aria-hidden="true">→</span>
+              <span class="prompt-arrow" aria-hidden="true"><LucideIcon name="arrow-right" size={16} /></span>
             </button>
             <button type="button" class="orientation-prompt" data-action="skills" data-prompt="¿Qué habilidades debería aprender o mejorar para acercarme a mis objetivos profesionales? Sugiere un plan de aprendizaje realista.">
-              <span class="prompt-icon prompt-skills" aria-hidden="true">⌁</span>
+              <span class="prompt-icon prompt-skills" aria-hidden="true"><LucideIcon name="wrench" size={16} /></span>
               <span><strong>Mejorar mis habilidades</strong><small>Brechas y ruta de aprendizaje</small></span>
-              <span class="prompt-arrow" aria-hidden="true">→</span>
+              <span class="prompt-arrow" aria-hidden="true"><LucideIcon name="arrow-right" size={16} /></span>
             </button>
             <button type="button" class="orientation-prompt" data-action="resume" data-prompt="Ayúdame a mejorar mi currículum con la información de mi perfil. No inventes experiencia ni logros; dime qué datos debería completar.">
-              <span class="prompt-icon prompt-resume" aria-hidden="true">▤</span>
+              <span class="prompt-icon prompt-resume" aria-hidden="true"><LucideIcon name="file-text" size={16} /></span>
               <span><strong>Preparar mi currículum</strong><small>Redacción fiel a tu experiencia</small></span>
-              <span class="prompt-arrow" aria-hidden="true">→</span>
+              <span class="prompt-arrow" aria-hidden="true"><LucideIcon name="arrow-right" size={16} /></span>
             </button>
             <button type="button" class="orientation-prompt" data-action="interview" data-prompt="Ayúdame a prepararme para una entrevista para un puesto que encaje con mi perfil. Hazme preguntas de práctica y dame comentarios útiles.">
-              <span class="prompt-icon prompt-interview" aria-hidden="true">◌</span>
+              <span class="prompt-icon prompt-interview" aria-hidden="true"><LucideIcon name="message-square" size={16} /></span>
               <span><strong>Practicar entrevistas</strong><small>Preguntas y preparación</small></span>
-              <span class="prompt-arrow" aria-hidden="true">→</span>
+              <span class="prompt-arrow" aria-hidden="true"><LucideIcon name="arrow-right" size={16} /></span>
             </button>
           </div>
 
           <div class="guide-note">
-            <span aria-hidden="true">◎</span>
+            <span aria-hidden="true"><LucideIcon name="compass" size={16} /></span>
             <p><strong>Basada en SkillMatch</strong><br />Las ofertas y afinidades se consultan desde los datos reales de la plataforma.</p>
           </div>
         </aside>
 
         <section class="orientation-chat" aria-label="Conversación con SkillMatch Orienta">
           <header class="chat-header">
-            <div class="chat-assistant-avatar" aria-hidden="true"><span>✦</span></div>
+            <div class="chat-assistant-avatar" aria-hidden="true"><span><LucideIcon name="sparkles" size={18} /></span></div>
             <div class="chat-header-copy">
               <h2>SkillMatch Orienta <span class="gemini-tag">IA</span></h2>
               <p>Asistente de orientación profesional</p>
             </div>
             <button type="button" id="ai-clear-chat" class="chat-clear-button" aria-label="Limpiar conversación" title="Nueva conversación">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 11v5m4-5v5" /></svg>
+              <LucideIcon name="trash" size={15} />
               <span>Nueva</span>
             </button>
           </header>
 
           <div class="chat-messages" id="ai-messages" role="log" aria-live="polite" aria-relevant="additions text">
             <article class="chat-message assistant-message">
-              <span class="message-avatar" aria-hidden="true">✦</span>
+              <span class="message-avatar" aria-hidden="true"><LucideIcon name="sparkles" size={15} /></span>
               <div class="message-body">
                 <span class="message-author">SkillMatch Orienta <span>· bienvenida</span></span>
                 <p>Hola. Puedo ayudarte a entender tu afinidad con las vacantes, elegir habilidades para fortalecer, mejorar tu currículum y practicar entrevistas. ¿Qué te gustaría explorar primero?</p>
@@ -109,7 +110,7 @@ import "../styles/orientation.css";
           </div>
 
           <div class="chat-loading" id="ai-loading" hidden>
-            <span class="message-avatar" aria-hidden="true">✦</span>
+            <span class="message-avatar" aria-hidden="true"><LucideIcon name="sparkles" size={15} /></span>
             <div class="loading-bubble"><span></span><span></span><span></span><small>La IA está preparando tu orientación…</small></div>
           </div>
           <div class="chat-error" id="ai-error" role="alert" hidden></div>
@@ -122,11 +123,11 @@ import "../styles/orientation.css";
               <span class="composer-hint">Enter para enviar · Shift + Enter para saltar de línea</span>
               <button type="submit" class="chat-send-button" id="ai-send-button">
                 <span>Enviar</span>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 3-7.2 18-3.8-7-7-3.8L21 3Zm0 0L10 14" /></svg>
+                <LucideIcon name="send" size={15} />
               </button>
             </div>
           </form>
-          <p class="ai-privacy-note"><span aria-hidden="true">◈</span> Al enviar, compartimos con Vercel AI Gateway y el proveedor que atienda GPT‑4o mini (OpenAI o Azure) tu perfil profesional y una selección de ofertas activas para preparar la respuesta. No incluimos tu correo ni guardamos esta conversación en SkillMatch.</p>
+          <p class="ai-privacy-note"><span aria-hidden="true"><LucideIcon name="shield-check" size={15} /></span> Al enviar, compartimos con Google Gemini tu perfil profesional y una selección de ofertas activas para preparar la respuesta. No incluimos tu correo ni guardamos esta conversación en SkillMatch.</p>
         </section>
       </div>
 
@@ -139,6 +140,7 @@ import "../styles/orientation.css";
 
 <script>
   import { chatWithSkillMatchAIAPI, getAccessToken, getUserSession, type AIChatMessage } from "../services/api";
+  import { createLucideSpan } from "../scripts/icons";
 
   type OrientationAction = "chat" | "recommendations" | "skills" | "resume" | "interview";
 
@@ -182,7 +184,11 @@ import "../styles/orientation.css";
       const avatar = document.createElement("span");
       avatar.className = "message-avatar";
       avatar.setAttribute("aria-hidden", "true");
-      avatar.textContent = role === "assistant" ? "✦" : "Tú";
+      if (role === "assistant") {
+        avatar.appendChild(createLucideSpan("sparkles", 15));
+      } else {
+        avatar.textContent = "Tú";
+      }
       const body = document.createElement("div");
       body.className = "message-body";
       const author = document.createElement("span");

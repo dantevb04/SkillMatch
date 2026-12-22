@@ -486,6 +486,45 @@ class SkillMatchAPITests(APITestCase):
         )
         self.assertEqual(oversized.status_code, status.HTTP_400_BAD_REQUEST)
 
+    def test_ai_endpoint_gemini_success_and_fallback(self):
+        candidate_login = self.client.post(
+            reverse("api-register"), self._valid_candidate_payload("ai_ok@test.com"), format="json"
+        )
+        self.client.credentials(
+            HTTP_AUTHORIZATION=f"Bearer {candidate_login.data['tokens']['access']}"
+        )
+
+        class FakeResponse:
+            def __init__(self, status_code, payload):
+                self.status_code = status_code
+                self._payload = payload
+
+            def json(self):
+                return self._payload
+
+            def raise_for_status(self):
+                if self.status_code >= 400:
+                    import httpx
+                    raise httpx.HTTPStatusError("err", request=None, response=self)
+
+        # Simulate primary model returning 503 and fallback model succeeding with 200
+        responses = [
+            FakeResponse(503, {"error": {"status": "UNAVAILABLE"}}),
+            FakeResponse(200, {"candidates": [{"content": {"parts": [{"text": "Te recomiendo la vacante Full Stack."}]}}]}),
+        ]
+        with patch.dict("os.environ", {"GEMINI_API_KEY": "test-key", "GEMINI_MODEL": "gemini-3.5-flash-lite"}):
+            with patch("api.ai.httpx.post", side_effect=responses) as mock_post:
+                ok_res = self.client.post(
+                    reverse("api-ai-chat"),
+                    {"message": "Recomiéndame vacantes", "action": "recommendations"},
+                    format="json",
+                )
+        self.assertEqual(ok_res.status_code, status.HTTP_200_OK)
+        self.assertEqual(ok_res.data["provider"], "Google Gemini")
+        self.assertEqual(ok_res.data["model"], "gemini-3-flash-preview")
+        self.assertIn("Full Stack", ok_res.data["answer"])
+        self.assertEqual(mock_post.call_count, 2)
+
     def test_job_titles_drop_demo_prefix_when_saved(self):
         demo_job = Job.objects.create(
             recruiter=self.recruiter,

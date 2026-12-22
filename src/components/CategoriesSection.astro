@@ -1,5 +1,6 @@
 
 ---
+import LucideIcon from "./LucideIcon.astro";
 import { categories as defaultCategories } from "../data/jobs";
 
 const { categories = defaultCategories } = Astro.props;
@@ -29,7 +30,7 @@ const { categories = defaultCategories } = Astro.props;
             <small>{category.description}</small>
           </span>
 
-          <span class="category-arrow" aria-hidden="true">↗</span>
+          <span class="category-arrow" aria-hidden="true"><LucideIcon name="arrow-up-right" size={18} /></span>
         </button>
       ))}
     </div>

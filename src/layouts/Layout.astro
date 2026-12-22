@@ -26,5 +26,13 @@ const { title = "SkillMatch" } = Astro.props;
 
   <body>
     <slot />
+    <script>
+      import { initCustomSelects } from "../scripts/customSelect";
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", () => initCustomSelects());
+      } else {
+        initCustomSelects();
+      }
+    </script>
   </body>
 </html>

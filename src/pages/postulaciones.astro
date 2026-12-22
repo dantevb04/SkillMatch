@@ -2,6 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
+import LucideIcon from "../components/LucideIcon.astro";
 import "../styles/global.css";
 import "../styles/home.css";
 import "../styles/onboarding.css";
@@ -14,7 +15,7 @@ import "../styles/onboarding.css";
     <section class="onboarding-container" style="max-width: 880px;">
       <!-- SIN SESIÓN -->
       <div id="apps-auth-required" hidden style="text-align: center; padding: 32px 16px;">
-        <div class="step-icon" style="margin: 0 auto 20px;">📋</div>
+        <div class="step-icon" style="margin: 0 auto 20px;"><LucideIcon name="clipboard" size={22} /></div>
         <h1 class="onboarding-title" style="font-size: 1.55rem; margin-bottom: 10px;">
           Inicia sesión para ver tus postulaciones
         </h1>
@@ -29,14 +30,14 @@ import "../styles/onboarding.css";
 
       <!-- AVISO RECLUTADOR -->
       <div id="apps-recruiter-view" hidden style="text-align: center; padding: 32px 16px;">
-        <div class="step-icon" style="margin: 0 auto 20px;">🏢</div>
+        <div class="step-icon" style="margin: 0 auto 20px;"><LucideIcon name="building" size={22} /></div>
         <h1 class="onboarding-title" style="font-size: 1.5rem; margin-bottom: 10px;">
           Cuenta corporativa detectada
         </h1>
         <p class="step-description" style="margin: 0 auto 24px;">
           Esta sección es para candidatos. Gestiona las postulaciones recibidas desde el Panel de Empresas.
         </p>
-        <a href="/empresas" class="next-button" style="text-decoration: none;">Ir al Panel de Empresas →</a>
+        <a href="/empresas" class="next-button" style="text-decoration: none;"><span>Ir al Panel de Empresas</span><LucideIcon name="arrow-right" size={16} /></a>
       </div>
 
       <!-- CONTENIDO PRINCIPAL DE MIS POSTULACIONES -->
@@ -91,7 +92,7 @@ import "../styles/onboarding.css";
         </div>
 
         <div id="applications-empty" class="empty-state" hidden style="margin-top: 12px;">
-          <div class="empty-icon">📭</div>
+          <div class="empty-icon"><LucideIcon name="inbox" size={28} /></div>
           <h3 id="apps-empty-title">Aún no tienes postulaciones registradas</h3>
           <p id="apps-empty-desc">
             Cuando encuentres una oferta acorde a tu perfil, pulsa "Postularme" para hacer seguimiento desde aquí.
@@ -323,7 +324,7 @@ import "../styles/onboarding.css";
         const metaEl = document.createElement("p");
         metaEl.className = "onboarding-muted";
         metaEl.style.cssText = "margin: 0; font-size: 0.85rem; line-height: 1.55;";
-        metaEl.textContent = `${app.company} · 📍 ${app.job_location || "No especificada"} · 📅 Postulado el ${formatDateTime(app.applied_at)}`;
+        metaEl.textContent = `${app.company} · ${app.job_location || "No especificada"} · Postulado el ${formatDateTime(app.applied_at)}`;
 
         left.append(topRow, titleEl, metaEl);
 

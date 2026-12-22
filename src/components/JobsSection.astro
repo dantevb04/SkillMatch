@@ -1,4 +1,5 @@
 ---
+import LucideIcon from "./LucideIcon.astro";
 ---
 
 <!-- BUSCADOR AVANZADO DE EMPLEO -->
@@ -81,7 +82,7 @@
           <select id="sort-affinity" name="sort" class="search-card-control" style="cursor: pointer;">
             <option value="recent">Más recientes primero</option>
             <option value="oldest">Más antiguos primero</option>
-            <option value="high-match">Mayor compatibilidad ⚡</option>
+            <option value="high-match">Mayor compatibilidad</option>
             <option value="low-match">Menor compatibilidad</option>
           </select>
         </div>
@@ -97,7 +98,8 @@
             Limpiar filtros
           </button>
           <button type="submit" class="btn btn-primary" style="height: 44px; padding-inline: 22px;">
-            Buscar vacantes 🔍
+            <LucideIcon name="search" size={16} />
+            <span>Buscar vacantes</span>
           </button>
         </div>
       </div>
@@ -138,7 +140,7 @@
     </div>
 
     <div class="empty-state" id="empty-jobs-state" hidden>
-      <div class="empty-icon">🔍</div>
+      <div class="empty-icon"><LucideIcon name="search" size={28} /></div>
       <h3>No encontramos ofertas con esos criterios</h3>
       <p>Prueba ajustando los filtros de búsqueda, ubicación, modalidad, tipo de empleo o categoría.</p>
       <button type="button" class="btn btn-secondary" id="empty-reset-btn">
@@ -168,7 +170,7 @@
           <strong>Tecnología</strong>
           <small>Desarrollo web, software, datos y soporte técnico.</small>
         </div>
-        <span class="category-arrow">→</span>
+        <span class="category-arrow"><LucideIcon name="arrow-right" size={18} /></span>
       </button>
 
       <button type="button" class="category-card" data-filter-category="Diseño">
@@ -177,7 +179,7 @@
           <strong>Diseño</strong>
           <small>Diseño gráfico, UX/UI, identidad visual y multimedia.</small>
         </div>
-        <span class="category-arrow">→</span>
+        <span class="category-arrow"><LucideIcon name="arrow-right" size={18} /></span>
       </button>
 
       <button type="button" class="category-card" data-filter-category="Marketing">
@@ -186,7 +188,7 @@
           <strong>Marketing</strong>
           <small>Redes sociales, contenido, analítica y publicidad digital.</small>
         </div>
-        <span class="category-arrow">→</span>
+        <span class="category-arrow"><LucideIcon name="arrow-right" size={18} /></span>
       </button>
 
       <button type="button" class="category-card" data-filter-category="Administración">
@@ -195,7 +197,7 @@
           <strong>Administración</strong>
           <small>Gestión documental, operaciones y atención al cliente.</small>
         </div>
-        <span class="category-arrow">→</span>
+        <span class="category-arrow"><LucideIcon name="arrow-right" size={18} /></span>
       </button>
     </div>
   </div>
@@ -214,7 +216,8 @@
       </div>
 
       <a href="/empresas" class="btn btn-large">
-        Portal de empresas →
+        <span>Portal de empresas</span>
+        <LucideIcon name="arrow-right" size={18} />
       </a>
     </div>
   </div>
@@ -230,7 +233,7 @@
     aria-labelledby="drawer-job-title"
   >
     <button type="button" class="drawer-close" id="drawer-close-btn" aria-label="Cerrar detalle">
-      ×
+      <LucideIcon name="x" size={18} />
     </button>
 
     <div class="drawer-header">
@@ -296,8 +299,9 @@
           Postularme
         </button>
       </div>
-      <a href="/postulaciones" id="drawer-view-app-link" class="auth-inline-link" style="text-align: center; font-size: 0.84rem; margin: 0;" hidden>
-        Ver estado en Mis postulaciones →
+      <a href="/postulaciones" id="drawer-view-app-link" class="auth-inline-link" style="text-align: center; font-size: 0.84rem; margin: 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px;" hidden>
+        <span>Ver estado en Mis postulaciones</span>
+        <LucideIcon name="arrow-right" size={15} />
       </a>
     </div>
   </aside>
@@ -316,6 +320,7 @@
     getUserSession,
   } from "../services/api";
   import { FALLBACK_CATALOGS, loadCatalogs } from "../scripts/catalogs";
+  import { createLucideSpan } from "../scripts/icons";
 
   interface JobItem {
     id: string;
@@ -672,13 +677,19 @@
       metaEl.className = "job-meta";
 
       const locSpan = document.createElement("span");
-      locSpan.textContent = `📍 ${job.location}`;
+      locSpan.style.display = "inline-flex";
+      locSpan.style.alignItems = "center";
+      locSpan.style.gap = "5px";
+      locSpan.append(createLucideSpan("map-pin", 14), document.createTextNode(job.location));
 
       const dotSpan = document.createElement("span");
       dotSpan.className = "meta-dot";
 
       const typeSpan = document.createElement("span");
-      typeSpan.textContent = `🕒 ${job.type}`;
+      typeSpan.style.display = "inline-flex";
+      typeSpan.style.alignItems = "center";
+      typeSpan.style.gap = "5px";
+      typeSpan.append(createLucideSpan("clock", 14), document.createTextNode(job.type));
 
       const dateDot = document.createElement("span");
       dateDot.className = "meta-dot";
@@ -698,8 +709,7 @@
       const btnText = document.createElement("span");
       btnText.textContent = job.hasApplied ? "Ver postulación" : "Ver detalles";
 
-      const btnArrow = document.createElement("span");
-      btnArrow.textContent = "→";
+      const btnArrow = createLucideSpan("arrow-right", 15);
       detailsBtn.append(btnText, btnArrow);
       detailsBtn.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -950,9 +960,9 @@
         if (jobsGrid) {
           jobsGrid.innerHTML = `
             <div class="jobs-error-box">
-              <strong>No se pudo conectar con el servidor Django (http://127.0.0.1:8000).</strong>
+              <strong>No se pudo conectar con el servidor de SkillMatch.</strong>
               <p>
-                Verifica que el backend esté corriendo con <code>python manage.py runserver</code> y PostgreSQL activo.
+                Verifica tu conexión e inténtalo de nuevo en unos momentos.
               </p>
             </div>
           `;

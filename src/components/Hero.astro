@@ -1,4 +1,5 @@
 ---
+import LucideIcon from "./LucideIcon.astro";
 ---
 
 <section class="hero" id="inicio">
@@ -21,7 +22,7 @@
 
       <div class="hero-actions">
         <a class="btn btn-primary btn-large" href="/registro">
-          Crear mi perfil <span aria-hidden="true">↗</span>
+          Crear mi perfil <LucideIcon name="arrow-up-right" size={18} />
         </a>
         <a class="btn btn-secondary btn-large" href="#buscar-empleos">
           Encontrar empleo
@@ -29,7 +30,7 @@
       </div>
 
       <div class="hero-note">
-        <span class="note-icon">✓</span>
+        <span class="note-icon"><LucideIcon name="check" size={14} /></span>
         <span>Configura tu perfil en menos de 2 minutos y recibe recomendaciones con porcentaje de afinidad real.</span>
       </div>
     </div>
@@ -37,7 +38,7 @@
     <div class="hero-visual" aria-label="Ilustración de oportunidades profesionales">
       <div class="visual-topline">
         <span>Un camino a tu medida</span>
-        <span class="visual-symbol">✳</span>
+        <span class="visual-symbol"><LucideIcon name="sparkles" size={18} /></span>
       </div>
 
       <div class="orbit orbit-one"></div>
@@ -50,7 +51,7 @@
       </div>
 
       <div class="floating-card floating-card-top">
-        <span class="mini-icon purple-icon">↗</span>
+        <span class="mini-icon purple-icon"><LucideIcon name="arrow-up-right" size={16} /></span>
         <span>
           <strong>100+ Vacantes</strong>
           <small>Explora el catálogo activo</small>
@@ -58,7 +59,7 @@
       </div>
 
       <div class="floating-card floating-card-bottom">
-        <span class="mini-icon light-icon">✓</span>
+        <span class="mini-icon light-icon"><LucideIcon name="check" size={16} /></span>
         <span>
           <strong>Afinidad Inteligente</strong>
           <small>Conecta con tu perfil</small>
